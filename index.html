@@ -1,0 +1,4162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>漢検フラッシュ｜3級・準2級・2級の漢字の読み</title>
+<meta name="description" content="3級・準2級・2級レベルの熟語・四字熟語・訓読みを、フラッシュと4択で覚えるアプリ。読みの音声つき。覚えた語が増えると、和室がにぎやかになります。">
+<style>
+:root{
+  --ink:#33261a; --ink2:#6d5a45; --wood:#7a4f2a; --wood-d:#4f3118; --washi:#fffbef; --tatami:#c5ca86; --moss:#4e6b36; --moss-d:#34491f;
+  --pale:#eff0d6; --shu:#b93220; --shu-d:#7f1d10; --line:#d9ccae; --leaf:#2f6d3a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  color:var(--ink);background:var(--tatami);
+  font-family:"UD デジタル 教科書体 N-B","UD Digi Kyokasho N-B","UD Digi Kyokasho NP-B","YuKyokasho","Klee","BIZ UDPGothic","Hiragino Sans","Meiryo","Noto Sans JP",sans-serif;
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;line-height:1.45;
+}
+/* 部屋の背景：上は障子、下は畳 */
+.bg{position:fixed;inset:0;z-index:-1;display:flex;flex-direction:column}
+.bg .shoji{flex:0 0 40%;border-top:14px solid var(--wood);border-bottom:16px solid var(--wood);
+  background:repeating-linear-gradient(90deg,#a97c4c 0 4px,transparent 4px 92px),repeating-linear-gradient(0deg,#a97c4c 0 3px,transparent 3px 62px),linear-gradient(#fffaf0,#f7eed6)}
+.bg .tatami{flex:1;background:
+  linear-gradient(90deg,transparent calc(50% - 9px),#3c5530 calc(50% - 9px) calc(50% + 9px),transparent calc(50% + 9px)),
+  linear-gradient(0deg,transparent calc(50% - 7px),#3c5530 calc(50% - 7px) calc(50% + 7px),transparent calc(50% + 7px)),
+  repeating-linear-gradient(0deg,rgba(94,100,40,.17) 0 1px,transparent 1px 4px),var(--tatami)}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+bdi{display:inline-block}
+:focus-visible{outline:3px solid #e0a100;outline-offset:2px}
+.screen{display:none;min-height:100vh;min-height:100dvh;flex-direction:column;max-width:1100px;margin:0 auto;
+  padding:max(20px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen.active{display:flex}
+
+/* ボタン */
+.topbar{display:flex;align-items:center;gap:8px;min-height:46px}
+.spacer{flex:1}
+.small{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:1px solid #b99a6c;border-radius:8px;
+  background:var(--washi);color:var(--ink);text-decoration:none;font-size:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(79,49,24,.45)}
+.big{min-height:60px;padding:10px 26px;border:1px solid #b99a6c;border-radius:10px;font-size:20px;background:var(--washi);box-shadow:0 5px 0 rgba(79,49,24,.5)}
+.big.go{background:var(--shu);border-color:var(--shu);color:#fff;box-shadow:0 5px 0 var(--shu-d)}
+.big.nig{background:var(--moss);border-color:var(--moss);color:#fff;box-shadow:0 5px 0 var(--moss-d);font-size:17px}
+.small:active,.big:active,.choice:active{transform:translateY(3px);box-shadow:none}
+
+/* 最初の画面 */
+h1{align-self:center;text-align:center;font-size:clamp(28px,8vw,50px);font-weight:inherit;color:#fff4d6;letter-spacing:.08em;margin:12px 0 16px;line-height:1.2;padding:8px .8em;
+  background:repeating-linear-gradient(2deg,rgba(0,0,0,.09) 0 2px,transparent 2px 9px),var(--wood-d);border:4px solid #a97c4c;border-radius:6px;box-shadow:0 5px 0 rgba(50,30,10,.4)}
+.rooms{display:grid;gap:12px}
+.room{display:flex;align-items:center;gap:10px;width:100%;border:3px solid var(--wood);border-radius:8px;overflow:hidden;text-align:left;
+  background:var(--washi);box-shadow:0 5px 0 rgba(79,49,24,.5);padding:8px}
+.room:active{transform:translateY(3px);box-shadow:none}
+.room .pic{flex:0 0 48%}
+.pic svg{display:block;width:100%;height:auto;border-radius:4px}
+.room-name{font-size:21px;line-height:1.25}
+.room-num{font-size:16px;margin-top:4px}
+.room-next{font-size:14px;color:var(--ink2)}
+.foot{margin-top:auto;padding-top:18px;font-size:13px;text-align:center}
+.foot>p{background:rgba(255,251,239,.88);border-radius:6px;padding:4px 10px;max-width:640px;margin:8px auto 0}
+.foot .plain{background:rgba(255,251,239,.88);border:0;border-radius:6px;text-decoration:underline;min-height:44px;padding:4px 14px}
+details.about{background:rgba(255,251,239,.95);border-radius:8px;margin:8px auto;max-width:640px;text-align:left}
+details summary{cursor:pointer;min-height:44px;padding:11px 14px}
+details.about dl{padding:0 14px 12px}
+details.about dt{font-size:14px;margin-top:6px;color:var(--shu)}
+.copyright{font-size:12px;margin:8px auto 0;text-align:center;background:rgba(255,251,239,.88);border-radius:6px;padding:4px 10px}
+
+/* 設定 */
+.panel{background:var(--washi);border:3px solid var(--wood);border-radius:8px;padding:14px;margin:12px auto 0;width:100%;max-width:720px;box-shadow:0 5px 0 rgba(79,49,24,.4)}
+.row{margin-bottom:12px}
+.row-label{font-size:14px;color:var(--ink2);margin-bottom:5px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button,.wide{flex:1 1 auto;min-height:46px;padding:6px 10px;border:2px solid var(--line);border-radius:8px;background:#fff;font-size:16px}
+.opts button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:#fff}
+.wide{width:100%;margin-top:8px;border-color:var(--moss)}
+select{width:100%;min-height:48px;margin-top:8px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:6px 12px;font-size:17px}
+.note{font-size:14px;color:var(--ink2);margin-top:6px}
+.more{border-top:2px dashed var(--line);margin-top:4px}
+.more summary{padding-left:2px;font-size:16px}
+.go-row{display:flex;flex-direction:column;align-items:center;gap:14px;margin:18px 0 8px}
+.go-row .big.go{min-width:min(300px,86vw);font-size:25px;min-height:68px}
+
+/* 一覧 */
+.vhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:var(--washi);border:3px solid var(--wood);border-radius:8px;padding:8px 12px;margin-top:12px}
+.vhead p{flex:1;font-size:15px}
+.vhead button{flex:0 0 auto;min-height:48px;padding:4px 16px;border:0;border-radius:8px;background:var(--shu);color:#fff;font-size:16px}
+.vlist h3{font-size:17px;font-weight:inherit;background:var(--moss-d);color:#fff;border-radius:6px;padding:4px 12px;margin:14px 0 6px}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:6px}
+.vitem{display:grid;grid-template-columns:42px auto 1fr;align-items:baseline;gap:0 10px;min-height:48px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--washi);text-align:left;cursor:default;align-content:center}
+.vitem i{font-style:normal;font-size:12px;color:var(--ink2);text-align:right}
+.vitem b{font-weight:inherit;font-size:21px}
+.vitem span{font-size:16px;color:var(--shu);justify-self:start;border-radius:3px;padding:0 4px;min-width:0;overflow-wrap:anywhere}
+.vitem em{grid-column:2/-1;font-style:normal;font-size:13px;color:var(--ink2);border-radius:3px}
+.vlist.mask .vitem{cursor:pointer}
+.vlist.mask .vitem:not(.open) span{background:#e2705c;color:transparent}
+.vlist.mask .vitem:not(.open) em{visibility:hidden}
+
+/* 出題 */
+#scr-play{height:100vh;height:100dvh;max-width:1300px}
+.progress{font-size:20px;background:var(--washi);border:1px solid #b99a6c;border-radius:8px;padding:6px 14px;white-space:nowrap}
+.timebar{height:10px;border-radius:3px;background:rgba(255,251,239,.85);margin-top:8px;overflow:hidden}
+.timebar i{display:block;height:100%;width:100%;background:var(--shu);transform-origin:left}
+.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;margin:10px 0;padding:22px 14px;
+  text-align:center;overflow:hidden;position:relative;border-left:3px solid #8f7440;border-right:3px solid #8f7440;box-shadow:0 6px 0 rgba(79,49,24,.4);
+  background:linear-gradient(var(--wood-d) 0 6px,#8f7440 6px 14px,transparent 14px calc(100% - 14px),#8f7440 calc(100% - 14px) calc(100% - 6px),var(--wood-d) calc(100% - 6px)),
+  radial-gradient(circle at 20% 30%,rgba(196,170,110,.16) 0 2px,transparent 3px) 0 0/70px 60px,var(--washi)}
+.pos{font-size:clamp(13px,1.8vw,22px);color:var(--moss-d);background:var(--pale);padding:1px 14px;border-radius:4px}
+.word{width:100%;line-height:1.15;word-break:keep-all}
+.answer{width:100%;line-height:1.25;color:var(--shu);text-wrap:balance}
+.mean{width:100%;font-size:clamp(14px,2.2vw,28px);line-height:1.35;color:var(--ink);text-wrap:balance}
+.answer,.mean,.hear{visibility:hidden}
+.card.on .answer,.card.on .mean,.card.on .hear{visibility:visible}
+.hear{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--pale);padding:4px 18px;font-size:16px}
+.card.on .hear.off{visibility:hidden}
+.judge{min-height:30px;font-size:19px;text-align:center;background:var(--washi);border-radius:6px;margin-bottom:8px}
+.judge:empty{visibility:hidden}
+.judge.ok{color:var(--leaf)} .judge.ng{color:var(--shu)}
+.choices{display:grid;gap:10px}
+.choice{display:flex;align-items:center;gap:10px;min-height:56px;border:1px solid #b99a6c;border-radius:8px;background:var(--washi);padding:8px 14px;text-align:left;font-size:20px;line-height:1.3;box-shadow:0 4px 0 rgba(79,49,24,.5)}
+.choice b{flex:0 0 32px;height:32px;border-radius:50%;background:var(--wood);color:#fff;text-align:center;line-height:32px;font-size:17px;font-weight:inherit}
+.choice span{min-width:0;overflow-wrap:anywhere}
+.choice.right{background:#d8efcf;box-shadow:inset 0 0 0 4px var(--leaf)}
+.choice.miss{background:#f9d9d1;box-shadow:inset 0 0 0 4px var(--shu)}
+.choice.dim{color:#8b7d6a}
+.controls{display:flex;justify-content:center;padding-bottom:6px}
+.voice-note{font-size:13px;text-align:center;background:rgba(255,251,239,.92);border-radius:6px;padding:4px 10px;margin:6px auto 0}
+
+/* 終わり */
+.end{text-align:center;background:rgba(255,251,239,.95);border:3px solid var(--wood);border-radius:8px;padding:10px 12px 0;margin:12px auto 0;width:100%;max-width:820px}
+.end h2{font-size:clamp(26px,6vw,42px);font-weight:inherit;margin:4px 0 8px}
+.end .pic{width:min(460px,100%);margin:0 auto}
+.end .gain{font-size:20px;color:var(--shu);margin-top:6px}
+.end-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin:16px 0}
+.list{background:var(--washi);border:3px solid var(--wood);border-radius:8px;padding:6px 14px;margin:12px auto 0;width:100%;max-width:820px}
+.list h3{font-size:16px;color:var(--ink2);padding:8px 0 4px;font-weight:inherit}
+.item{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.item .mk{flex:0 0 26px;font-size:20px;text-align:center}
+.item .tx{flex:1;min-width:0;overflow-wrap:anywhere}
+.item .kj{font-size:21px;margin-right:12px} .item .ym{font-size:16px;color:var(--shu)} .item .mn{font-size:14px;color:var(--ink2)}
+.item button{flex:0 0 auto;min-height:44px;border:2px solid var(--moss);border-radius:8px;background:#fff;padding:4px 10px;font-size:14px}
+.item button[aria-pressed=true]{background:var(--moss);color:#fff}
+
+/* 確認の窓 */
+.modal{position:fixed;inset:0;background:rgba(40,25,10,.65);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal>div{background:var(--washi);border:3px solid var(--wood);border-radius:8px;padding:22px;max-width:380px;text-align:center}
+.modal p{margin-bottom:16px;font-size:17px}
+.modal .end-btns{margin:0}
+
+.new{animation:glow 1.1s ease-in-out 5}
+@keyframes glow{50%{filter:drop-shadow(0 0 4px #ffd400) drop-shadow(0 0 8px #ffd400) brightness(1.15)}}
+
+@media (min-width:700px){
+  .rooms{grid-template-columns:repeat(3,1fr);gap:18px;margin-top:2vh}
+  .room{flex-direction:column;text-align:center;padding:12px;gap:8px}
+  .room .pic{flex:none;width:100%}
+  .room-name{font-size:25px} .room-num{font-size:19px} .room-next{font-size:16px}
+  .row{display:flex;gap:14px} .row-label{flex:0 0 130px;font-size:17px;padding-top:11px} .row>.opts,.row>.col{flex:1}
+  .panel{padding:20px 24px}
+  .choices{grid-template-columns:1fr 1fr;gap:14px}
+  .choice{min-height:clamp(64px,12vh,120px);font-size:clamp(23px,3vw,40px);padding:8px 20px}
+  .choice b{flex-basis:44px;height:44px;line-height:44px;font-size:24px}
+  .hear{font-size:18px} .judge{font-size:25px;min-height:40px} .progress{font-size:24px}
+}
+@media (max-width:360px){.small{padding:6px 9px;font-size:13px}}
+@media (max-height:520px){.screen{padding-top:8px}.card{margin:6px 0;padding:16px 10px;gap:2px}.choice{min-height:46px;padding:4px 12px}.judge{min-height:24px;font-size:16px;margin-bottom:4px}
+  .choices{grid-template-columns:1fr 1fr;gap:8px}}
+@media (max-height:600px){.card{margin:6px 0;padding:18px 10px;gap:2px}.choices{gap:8px}.choice{min-height:46px;padding:4px 12px}
+  .hear{position:absolute;right:8px;top:17px;padding:2px 10px;font-size:14px;min-height:34px}.pos{position:absolute;left:8px;top:18px;font-size:12px;padding:0 8px}}
+@media (max-height:600px) and (max-width:560px){.card{padding-top:54px}}
+@media (prefers-reduced-motion:reduce){.new{animation:none;filter:drop-shadow(0 0 5px #ffd400)}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><div class="shoji"></div><div class="tatami"></div></div>
+
+<!-- 最初の画面 -->
+<section class="screen active" id="scr-home">
+  <div class="topbar">
+    <a class="small" href="/">← 数学倉庫</a><div class="spacer"></div>
+    <button class="small js-sound" type="button"></button><button class="small js-fs" type="button">⛶ 全画面</button>
+  </div>
+  <h1>漢検<wbr>フラッシュ</h1>
+  <div class="rooms" id="rooms"></div>
+  <div class="foot">
+    <button class="plain" id="btn-reset" type="button">記録を消す</button>
+    <p>級は目安です。日本漢字能力検定協会の公認ではありません。</p>
+    <details class="about">
+      <summary>このアプリについて</summary>
+      <dl>
+        <dt>どんなアプリ？</dt><dd>3級・準2級・2級レベルの熟語・四字熟語・訓読みを見て、読みを答える練習アプリです。</dd>
+        <dt>使い方</dt><dd>部屋（級）を選んでスタート。「フラッシュ」は読みが自動で出ます。「4択」で、別の回に続けて2回正解した語は「覚えた」になり、部屋がにぎやかになります。間違えた語は「にがて」に入り、それだけを練習できます。</dd>
+        <dt>一覧</dt><dd>設定画面の「一覧」で、選んだ範囲の漢字と読みを見られます。「読みをかくす」と、タップした語だけ読みが出ます。</dd>
+        <dt>授業での使い方の例</dt><dd>授業の最初の5分に「フラッシュ」を大きく映し、全員で声に出して読む。小テストの前に、番号の範囲を決めて練習する。</dd>
+        <dt>読みについて</dt><dd>訓読みには、常用漢字表にない読みもふくまれます。</dd>
+        <dt>記録について</dt><dd>記録は、いま使っている機種の中だけに残ります。</dd>
+      </dl>
+    </details>
+    <p class="copyright">&copy; 2026 mathweather　無断転載・再配布禁止</p>
+  </div>
+</section>
+
+<!-- 設定 -->
+<section class="screen" id="scr-setup">
+  <div class="topbar">
+    <button class="small" id="btn-back" type="button">← 部屋をえらぶ</button><div class="spacer"></div>
+    <div class="progress" id="setup-name"></div>
+  </div>
+  <div class="panel">
+    <div class="row"><div class="row-label">モード</div><div class="opts" data-key="mode"><button type="button" data-val="flash">フラッシュ</button><button type="button" data-val="quiz">4択</button></div></div>
+    <div class="row"><div class="row-label">範囲</div><div class="col">
+      <div class="opts" data-key="kind"><button type="button" data-val="all">全部</button><button type="button" data-val="0">熟語</button><button type="button" data-val="1">四字熟語</button><button type="button" data-val="2">訓読み</button></div>
+      <select id="sel-chunk" aria-label="番号の範囲"></select>
+      <button class="wide" id="btn-list" type="button"></button>
+      <p class="note" id="range-note"></p>
+    </div></div>
+    <div class="row"><div class="row-label">問題数</div><div class="opts" data-key="count"><button type="button" data-val="10">10</button><button type="button" data-val="20">20</button><button type="button" data-val="30">30</button><button type="button" data-val="50">50</button></div></div>
+    <div class="row"><div class="row-label">読みの音声</div><div class="opts" data-key="voice"><button type="button" data-val="on">オン</button><button type="button" data-val="off">オフ</button></div></div>
+    <details class="more"><summary>くわしい設定（時間）</summary>
+      <div class="row js-flash"><div class="row-label">読みが出るまで</div><div class="opts" data-key="ansSec"></div></div>
+      <div class="row js-flash"><div class="row-label">次の漢字まで</div><div class="opts" data-key="nextSec"></div></div>
+      <div class="row js-quiz"><div class="row-label">制限時間</div><div class="opts" data-key="limit"><button type="button" data-val="0">なし</button><button type="button" data-val="5">5秒</button><button type="button" data-val="10">10秒</button></div></div>
+    </details>
+  </div>
+  <p class="voice-note js-voice-note" hidden>この機種では読みの音声が使えません</p>
+  <div class="go-row">
+    <button class="big go" id="btn-start" type="button">スタート</button>
+    <button class="big nig" id="btn-nig" type="button"></button>
+  </div>
+</section>
+
+<!-- 一覧 -->
+<section class="screen" id="scr-view">
+  <div class="topbar">
+    <button class="small" id="btn-view-back" type="button">← 設定へもどる</button><div class="spacer"></div>
+    <div class="progress" id="view-name"></div>
+  </div>
+  <div class="vhead"><p id="view-note"></p><button id="btn-mask" type="button"></button></div>
+  <div class="vlist" id="vlist"></div>
+</section>
+
+<!-- 出題 -->
+<section class="screen" id="scr-play">
+  <div class="topbar">
+    <button class="small" id="btn-quit" type="button">やめる</button><div class="spacer"></div>
+    <div class="progress" id="progress"></div><div class="spacer"></div>
+    <button class="small js-sound js-short" type="button"></button><button class="small js-fs js-short" type="button" aria-label="全画面">⛶</button>
+  </div>
+  <div class="timebar" id="timebar"><i></i></div>
+  <p class="voice-note js-voice-note" hidden>この機種では読みの音声が使えません</p>
+  <div class="card" id="card">
+    <div class="pos" id="pos"></div>
+    <div class="word" id="word"></div>
+    <div class="answer" id="answer"></div>
+    <div class="mean" id="mean"></div>
+    <button class="hear" id="btn-hear" type="button">🔊 もう一度</button>
+  </div>
+  <div class="judge" id="judge" role="status"></div>
+  <div class="choices" id="choices"></div>
+  <div class="controls" id="flash-ctrl"><button class="big" id="btn-pause" type="button">一時停止</button></div>
+</section>
+
+<!-- 終わり -->
+<section class="screen" id="scr-end">
+  <div class="topbar">
+    <a class="small" href="/">← 数学倉庫</a><div class="spacer"></div>
+    <button class="small js-sound" type="button"></button><button class="small js-fs" type="button">⛶ 全画面</button>
+  </div>
+  <div class="end">
+    <h2 id="end-title"></h2>
+    <div class="pic" id="end-room"></div>
+    <p class="gain" id="end-gain"></p>
+    <p class="room-num" id="end-num"></p>
+    <div class="end-btns">
+      <button class="big go" id="btn-again" type="button">もう一度</button>
+      <button class="big nig" id="btn-nig2" type="button"></button>
+      <button class="big" id="btn-home" type="button">最初の画面へ</button>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+  <p class="copyright">&copy; 2026 mathweather　無断転載・再配布禁止</p>
+</section>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" hidden><div>
+  <p>「にがて」と「覚えた」の記録を、3つの級すべて消します。元には戻せません。消しますか？</p>
+  <div class="end-btns"><button class="big" id="reset-no" type="button">やめる</button><button class="big go" id="reset-yes" type="button">消す</button></div>
+</div></div>
+
+<!-- 漢字データ：種類(0熟語 1四字熟語 2訓読み)|漢字|読み(・区切り)|意味（並び順＝アプリの中の番号） -->
+<script type="text/plain" id="data-3">
+0|横殴り|よこなぐり
+0|海峡|かいきょう
+0|母胎|ぼたい
+0|氷塊|ひょうかい
+0|盗賊|とうぞく
+0|骨髄|こつずい
+0|大概|たいがい
+0|上昇|じょうしょう
+0|啓示|けいじ
+0|受胎|じゅたい
+0|暫時|ざんじ
+0|山峡|さんきょう
+0|控訴|こうそ
+0|緊張|きんちょう
+0|吉報|きっぽう
+0|婿養子|むこようし
+0|騎士|きし
+0|白菊|しらぎく
+0|細胞|さいぼう
+0|特撮|とくさつ
+0|衰退|すいたい
+0|討伐|とうばつ
+0|飽和状態|ほうわじょうたい
+0|暫定|ざんてい
+0|請求|せいきゅう
+0|濫造|らんぞう
+0|心酔|しんすい
+0|商魂|しょうこん
+0|掲示|けいじ
+0|抽選|ちゅうせん
+0|餓鬼|がき
+0|斤量|きんりょう
+0|境遇|きょうぐう
+0|蛮行|ばんこう
+0|破裂|はれつ
+0|某氏|ぼうし
+0|埋没|まいぼつ
+0|孤独|こどく
+0|掛け軸|かけじく
+0|隻語|せきご
+0|窒素肥料|ちっそひりょう
+0|硬貨|こうか
+0|技巧|ぎこう
+0|摩擦|まさつ
+0|真髄|しんずい
+0|惜別|せきべつ
+0|勘違い|かんちがい
+0|愚問|ぐもん
+0|文壇|ぶんだん
+0|殊勝|しゅしょう
+0|滝登り|たきのぼり
+0|慰安|いあん
+0|藩主|はんしゅ
+0|花嫁|はなよめ
+0|漏電|ろうでん
+0|窮乏|きゅうぼう
+0|妨害電波|ぼうがいでんぱ
+0|虚勢|きょせい
+0|大慌て|おおあわて
+0|溶鉱炉|ようこうろ
+0|搾乳|さくにゅう
+0|文房具|ぶんぼうぐ
+0|悦楽|えつらく
+0|大吉|だいきち
+0|排除|はいじょ
+0|緩和|かんわ
+0|封建|ほうけん
+0|近郊都市|きんこうとし
+0|御陵|ごりょう
+0|申請|しんせい
+0|種痘|しゅとう
+0|零下|れいか
+0|厘毛|りんもう
+0|要綱|ようこう
+0|漏斗|ろうと
+0|合掌|がっしょう
+0|壇上|だんじょう
+0|基礎|きそ
+0|絶滅|ぜつめつ
+0|緩慢|かんまん
+0|漂白|ひょうはく
+0|偶然|ぐうぜん
+0|悔悟|かいご
+0|長寿|ちょうじゅ
+0|怪獣|かいじゅう
+0|零細|れいさい
+0|検閲|けんえつ
+0|肝心|かんじん
+0|社会福祉|しゃかいふくし
+0|既婚|きこん
+0|重鎮|じゅうちん
+0|快諾|かいだく
+0|殴打|おうだ
+0|帳簿|ちょうぼ
+0|収穫|しゅうかく
+0|満喫|まんきつ
+0|随伴|ずいはん
+0|滝つぼ|たきつぼ
+0|香辛料|こうしんりょう
+0|焦点|しょうてん
+0|逮捕|たいほ
+0|海賊|かいぞく
+0|疾走|しっそう
+0|縫製|ほうせい
+0|稲穂|いなほ
+0|奉仕|ほうし
+0|免除|めんじょ
+0|哀願|あいがん
+0|双子|ふたご
+0|炎天下|えんてんか
+0|犠牲|ぎせい
+0|花婿|はなむこ
+0|酵素|こうそ
+0|営業妨害|えいぎょうぼうがい
+0|娯楽|ごらく
+0|辛抱|しんぼう
+0|模倣犯|もほうはん
+0|分泌|ぶんぴつ
+0|遺恨|いこん
+0|沈没|ちんぼつ
+0|超人|ちょうじん
+0|搾取|さくしゅ
+0|企図|きと
+0|捕鯨|ほげい
+0|撮影|さつえい
+0|軌道|きどう
+0|掌握|しょうあく
+0|陪食|ばいしょく
+0|悟性|ごせい
+0|姫君|ひめぎみ
+0|錠剤|じょうざい
+0|食糧|しょくりょう
+0|満悦|まんえつ
+0|精巧|せいこう
+0|怠惰|たいだ
+0|促進|そくしん
+0|拘束|こうそく
+0|裸眼|らがん
+0|陶器|とうき
+0|徐々|じょじょ
+0|侍女|じじょ
+0|冷房|れいぼう
+0|陪審|ばいしん
+0|審判|しんぱん
+0|侍従|じじゅう
+0|鍛錬|たんれん
+0|憂愁|ゆうしゅう
+0|如実|にょじつ
+0|抱擁|ほうよう
+0|興隆|こうりゅう
+0|佳境|かきょう
+0|名簿|めいぼ
+0|彫像|ちょうぞう
+0|地軸|ちじく
+0|排尿|はいにょう
+0|老婆心|ろうばしん
+0|幽閉|ゆうへい
+0|殊勲|しゅくん
+0|勘弁|かんべん
+0|稚魚|ちぎょ
+0|遠隔|えんかく
+0|顧客|こきゃく
+0|勤倹|きんけん
+0|闘鶏|とうけい
+0|紙袋|かみぶくろ
+0|楼閣|ろうかく
+0|昇進|しょうしん
+0|膨れ面|ふくれつら
+0|穏和|おんわ
+0|白鯨|はくげい
+0|娯楽施設|ごらくしせつ
+0|企業|きぎょう
+0|隠匿|いんとく
+0|拝啓|はいけい
+0|凍結|とうけつ
+0|卑下|ひげ
+0|濫用|らんよう
+0|漂着|ひょうちゃく
+0|信奉|しんぽう
+0|卓越|たくえつ
+0|聴衆|ちょうしゅう
+0|鍛造|たんぞう
+0|塗布|とふ
+0|嘱託|しょくたく
+0|清廉|せいれん
+0|委嘱|いしょく
+0|芳香|ほうこう
+0|幼稚|ようち
+0|奪回|だっかい
+0|尿意|にょうい
+0|発酵|はっこう
+0|哲人|てつじん
+0|伴奏|ばんそう
+0|濫獲|らんかく
+0|卓球|たっきゅう
+0|冗長|じょうちょう
+0|斥候|せっこう
+0|容赦|ようしゃ
+0|定礎|ていそ
+0|当該|とうがい
+0|書籍|しょせき
+0|山崩れ|やまくずれ
+0|徐行|じょこう
+0|綱引き|つなひき
+0|没頭|ぼっとう
+0|選択|せんたく
+0|喜寿|きじゅ
+0|麻酔|ますい
+0|衝突|しょうとつ
+0|脅威|きょうい
+0|朗詠|ろうえい
+0|廃棄|はいき
+0|没収|ぼっしゅう
+0|放棄|ほうき
+0|控除|こうじょ
+0|折衝|せっしょう
+0|雇い主|やといぬし
+0|追伸|ついしん
+0|被覆|ひふく
+0|間隔|かんかく
+0|屈辱|くつじょく
+0|疾風|しっぷう
+0|邪悪|じゃあく
+0|覚悟|かくご
+0|気孔|きこう
+0|愛憎|あいぞう
+0|後悔|こうかい
+0|硬直|こうちょく
+0|休憩所|きゅうけいじょ
+0|克己|こっき
+0|哲学|てつがく
+0|液晶|えきしょう
+0|緩急|かんきゅう
+0|野菊|のぎく
+0|隻眼|せきがん
+0|超越|ちょうえつ
+0|緊急|きんきゅう
+0|藩士|はんし
+0|偶数|ぐうすう
+0|粘着|ねんちゃく
+0|欧州|おうしゅう
+0|鶏卵|けいらん
+0|九分九厘|くぶくりん
+0|悪癖|あくへき
+0|鋳鉄|ちゅうてつ
+0|凝縮|ぎょうしゅく
+0|完了|かんりょう
+0|憤慨|ふんがい
+0|修繕費|しゅうぜんひ
+0|不吉|ふきつ
+0|手袋|てぶくろ
+0|擦過傷|さっかしょう
+0|粗悪|そあく
+0|未遂|みすい
+0|暖房|だんぼう
+0|酵母|こうぼ
+0|飽和|ほうわ
+0|音符|おんぷ
+0|狩猟|しゅりょう
+0|憂慮|ゆうりょ
+0|港湾|こうわん
+0|令嬢|れいじょう
+0|慰問|いもん
+0|慈悲|じひ
+0|水痘|すいとう
+0|摂生|せっせい
+0|遵守|じゅんしゅ
+0|抑制|よくせい
+0|恩赦|おんしゃ
+0|奇怪|きかい
+0|賢人|けんじん
+0|意匠|いしょう
+0|陳述|ちんじゅつ
+0|無邪気|むじゃき
+0|滑走|かっそう
+0|泌尿器|ひにょうき
+0|隔離|かくり
+0|逮捕状|たいほじょう
+0|焦燥|しょうそう
+0|略奪|りゃくだつ
+0|慰労|いろう
+0|刑事|けいじ
+0|横揺れ|よこゆれ
+0|卑劣|ひれつ
+0|停滞|ていたい
+0|阻害|そがい
+0|山岳|さんがく
+0|先賢|せんけん
+0|種苗|しゅびょう
+0|交錯|こうさく
+0|年の瀬|としのせ
+0|棄権|きけん
+0|追随|ついずい
+0|憎まれ口|にくまれぐち
+0|開墾|かいこん
+0|古墳|こふん
+0|掃除|そうじ
+0|晩鐘|ばんしょう
+0|潜伏|せんぷく
+0|斥力|せきりょく
+0|委託|いたく
+0|控え室|ひかえしつ
+0|克服|こくふく
+0|幻想|げんそう
+0|冷凍|れいとう
+0|符号|ふごう
+0|墳墓|ふんぼ
+0|福祉|ふくし
+0|締約|ていやく
+0|膨大|ぼうだい
+0|綱領|こうりょう
+0|戸締まり|とじまり
+0|翻弄|ほんろう
+0|錯誤|さくご
+0|尿素|にょうそ
+0|呪縛|じゅばく
+0|飢餓|きが
+0|企画|きかく
+0|篤実|とくじつ
+0|克明|こくめい
+0|怠慢|たいまん
+0|一隻|いっせき
+0|漂流|ひょうりゅう
+0|白墨|はくぼく
+0|催促|さいそく
+0|分裂|ぶんれつ
+0|措置|そち
+0|岳人|がくじん
+0|無粋|ぶすい
+0|完遂|かんすい
+0|騎馬|きば
+0|殴り書き|なぐりがき
+0|栄華|えいが
+0|帝王|ていおう
+0|滅亡|めつぼう
+0|水墨画|すいぼくが
+0|霊峰|れいほう
+0|処刑|しょけい
+0|兵糧|ひょうろう
+0|円墳|えんぷん
+0|能吏|のうり
+0|甲板|かんぱん
+0|冗費|じょうひ
+0|転嫁|てんか
+0|拘留|こうりゅう
+0|魔術|まじゅつ
+0|稚拙|ちせつ
+0|河畔|かはん
+0|先哲|せんてつ
+0|原子炉|げんしろ
+0|抑圧|よくあつ
+0|同胞|どうほう
+0|険阻|けんそ
+0|在籍|ざいせき
+0|謀略|ぼうりゃく
+0|慨嘆|がいたん
+0|随時|ずいじ
+0|免税|めんぜい
+0|手錠|てじょう
+0|円弧|えんこ
+0|礎石|そせき
+0|召喚|しょうかん
+0|葬儀|そうぎ
+0|彫刻|ちょうこく
+0|水晶|すいしょう
+0|掲揚|けいよう
+0|口癖|くちぐせ
+0|刑罰|けいばつ
+0|潔癖|けっぺき
+0|車軸|しゃじく
+0|募金|ぼきん
+0|暖炉|だんろ
+0|酒宴|しゅえん
+0|負債|ふさい
+0|桑原|くわばら
+0|粘土|ねんど
+0|犠牲的|ぎせいてき
+0|怪談|かいだん
+0|誘導|ゆうどう
+0|家畜|かちく
+0|望楼|ぼうろう
+0|虐待|ぎゃくたい
+0|又聞き|またぎき
+0|撮影所|さつえいじょ
+0|奉納|ほうのう
+0|喫茶|きっさ
+0|鼻孔|びこう
+0|概念|がいねん
+0|芳志|ほうし
+0|浅瀬|あさせ
+0|哀愁|あいしゅう
+0|墨守|ぼくしゅ
+0|宴会|えんかい
+0|抑揚|よくよう
+0|収穫祭|しゅうかくさい
+0|幽霊|ゆうれい
+0|潤沢|じゅんたく
+0|陶芸|とうげい
+0|決裂|けつれつ
+0|感慨|かんがい
+0|架空|かくう
+0|芳名|ほうめい
+0|池畔|ちはん
+0|随筆|ずいひつ
+0|赦免|しゃめん
+0|封筒|ふうとう
+0|卸値|おろしね
+0|一貫|いっかん
+0|降伏|こうふく
+0|強硬|きょうこう
+0|浮揚|ふよう
+0|鋳型|いがた
+0|帆柱|ほばしら
+0|貫通|かんつう
+0|欠如|けつじょ
+0|平穏|へいおん
+0|濃紺|のうこん
+0|孤立|こりつ
+0|赴任|ふにん
+0|窒素|ちっそ
+0|墾田|こんでん
+0|埋葬|まいそう
+0|湿度|しつど
+0|双方|そうほう
+0|零落|れいらく
+0|湾曲|わんきょく
+0|炊飯|すいはん
+0|悔恨|かいこん
+0|脳髄|のうずい
+0|駐在|ちゅうざい
+0|利潤|りじゅん
+0|棋譜|きふ
+0|牧畜|ぼくちく
+0|抽象|ちゅうしょう
+0|飽食|ほうしょく
+0|近郊|きんこう
+0|粗野|そや
+0|輪郭|りんかく
+0|危篤|きとく
+0|詐欺|さぎ
+0|痛恨|つうこん
+0|排出|はいしゅつ
+0|菊花|きっか
+0|地獄|じごく
+0|陪席|ばいせき
+0|官吏|かんり
+0|携帯|けいたい
+0|戸籍|こせき
+0|膨張|ぼうちょう
+0|陳列|ちんれつ
+0|粗末|そまつ
+0|又貸し|またがし
+0|甲羅|こうら
+0|舞姫|まいひめ
+0|放浪|ほうろう
+0|愚痴|ぐち
+0|恥辱|ちじょく
+0|駐車|ちゅうしゃ
+0|窒息|ちっそく
+0|乙種|おつしゅ
+0|湿気|しっけ
+0|鍛え方|きたえかた
+0|顧問|こもん
+0|勇敢|ゆうかん
+0|桑園|そうえん
+0|北斗|ほくと
+0|祝宴|しゅくえん
+0|豚肉|ぶたにく
+0|逮夜|たいや
+0|王冠|おうかん
+0|軌跡|きせき
+0|裁縫|さいほう
+0|木彫り|きぼり
+0|愛嬢|あいじょう
+0|主催|しゅさい
+0|同伴|どうはん
+0|拘置|こうち
+0|錯覚|さっかく
+0|模倣品|もほうひん
+0|巧妙|こうみょう
+0|換気|かんき
+0|紛失|ふんしつ
+0|屈伸|くっしん
+0|皇帝|こうてい
+0|突如|とつじょ
+0|遭難|そうなん
+0|坑内|こうない
+0|浪費|ろうひ
+0|桑畑|くわばたけ
+0|坑道|こうどう
+0|鋳造|ちゅうぞう
+0|緩徐|かんじょ
+0|湾岸|わんがん
+0|悪魔|あくま
+0|花壇|かだん
+0|貫流|かんりゅう
+0|獄中|ごくちゅう
+0|純粋|じゅんすい
+0|喚起|かんき
+0|昇降|しょうこう
+0|鼓膜|こまく
+0|慈愛|じあい
+0|帝国|ていこく
+0|肝臓|かんぞう
+0|施行|しこう
+0|束縛|そくばく
+0|諮問|しもん
+0|食卓|しょくたく
+0|慌て者|あわてもの
+0|侍医|じい
+0|要請|ようせい
+0|暫定的|ざんていてき
+0|改訂|かいてい
+0|伐採|ばっさい
+0|瞳孔|どうこう
+0|衰弱|すいじゃく
+0|阻止|そし
+0|匿名|とくめい
+0|閲覧|えつらん
+0|幻滅|げんめつ
+0|清掃|せいそう
+0|翻訳|ほんやく
+0|担架|たんか
+0|女婿|じょせい
+0|覆面|ふくめん
+0|営繕|えいぜん
+0|卸商|おろししょう
+0|嘱望|しょくぼう
+0|出穂|しゅっすい
+0|鎮圧|ちんあつ
+0|篤志|とくし
+0|啓発|けいはつ
+0|交換|こうかん
+0|豪華|ごうか
+0|帆船|はんせん
+0|師匠|ししょう
+0|娯楽室|ごらくしつ
+0|衝撃|しょうげき
+0|炭坑|たんこう
+0|赤裸々|せきらら
+0|賢明|けんめい
+0|孤島|ことう
+0|魅了|みりょう
+0|肺炎|はいえん
+0|吏員|りいん
+0|金塊|きんかい
+0|実施|じっし
+0|校訂|こうてい
+0|悔やみ状|くやみじょう
+0|卑屈|ひくつ
+0|謙虚|けんきょ
+0|縫合|ほうごう
+0|収穫期|しゅうかくき
+0|崩壊|ほうかい
+0|惜敗|せきはい
+0|欠乏|けつぼう
+0|勧誘|かんゆう
+0|蛮勇|ばんゆう
+0|葬列|そうれつ
+0|野蛮|やばん
+0|廉価|れんか
+0|超過|ちょうか
+0|雇用|こよう
+0|既存|きそん
+0|擁護|ようご
+0|殺伐|さつばつ
+0|辛苦|しんく
+0|開封|かいふう
+0|廊下|ろうか
+0|諮問機関|しもんきかん
+0|警鐘|けいしょう
+0|掛け算|かけざん
+0|絞首刑|こうしゅけい
+0|転覆|てんぷく
+0|潜水|せんすい
+0|炊事|すいじ
+0|伸縮|しんしゅく
+0|解凍|かいとう
+0|憎悪|ぞうお
+0|将棋|しょうぎ
+0|養豚|ようとん
+0|単身赴任|たんしんふにん
+0|陶酔|とうすい
+0|栄冠|えいかん
+0|配偶者|はいぐうしゃ
+0|抑止|よくし
+0|粘膜|ねんまく
+0|争奪|そうだつ
+0|措辞|そじ
+0|一斤|いっきん
+0|忌避|きひ
+0|甲乙|こうおつ
+0|賊軍|ぞくぐん
+0|落胆|らくたん
+0|畜産|ちくさん
+0|円滑|えんかつ
+0|華美|かび
+0|郊外|こうがい
+0|装甲|そうこう
+0|概要|がいよう
+0|小憩|しょうけい
+0|紺青|こんじょう
+0|架橋|かきょう
+0|促成|そくせい
+0|喜悦|きえつ
+0|湿潤|しつじゅん
+0|産婆|さんば
+0|焦土|しょうど
+0|凝固|ぎょうこ
+0|記念碑|きねんひ
+0|弧状|こじょう
+0|敬慕|けいぼ
+0|佳作|かさく
+0|伏線|ふくせん
+0|模倣|もほう
+0|消滅|しょうめつ
+0|猟犬|りょうけん
+0|未墾|みこん
+0|譲渡|じょうと
+0|炎上|えんじょう
+0|残虐|ざんぎゃく
+0|簿記|ぼき
+0|肝要|かんよう
+0|許諾|きょだく
+0|括弧|かっこ
+0|穂先|ほさき
+0|愛惜|あいせき
+0|励行|れいこう
+0|翻意|ほんい
+0|欧米|おうべい
+0|募集|ぼしゅう
+0|詠嘆|えいたん
+0|胆力|たんりょく
+0|陵墓|りょうぼ
+0|陳情|ちんじょう
+0|魅力|みりょく
+0|擁立|ようりつ
+0|誘惑|ゆうわく
+0|精錬|せいれん
+0|泰斗|たいと
+0|網膜|もうまく
+0|回廊|かいろう
+0|訂正|ていせい
+0|秘匿|ひとく
+0|楼門|ろうもん
+0|遵法|じゅんぽう
+0|霊感|れいかん
+0|寿命|じゅみょう
+0|節倹|せっけん
+0|瀬戸際|せとぎわ
+0|忌中|きちゅう
+0|夢幻|むげん
+0|某所|ぼうしょ
+0|犠牲者|ぎせいしゃ
+0|苗代|なわしろ
+0|錬金術|れんきんじゅつ
+0|緊密|きんみつ
+0|不審|ふしん
+0|抜粋|ばっすい
+0|終了|しゅうりょう
+0|福祉施設|ふくししせつ
+0|無謀|むぼう
+0|養鶏|ようけい
+0|波浪|はろう
+0|主軸|しゅじく
+0|圧搾|あっさく
+0|魅惑|みわく
+0|託児所|たくじしょ
+0|既成|きせい
+0|喫煙|きつえん
+0|連邦|れんぽう
+0|鯨油|げいゆ
+0|承諾|しょうだく
+0|校閲|こうえつ
+0|脅し文句|おどしもんく
+0|峡谷|きょうこく
+0|騎手|きしゅ
+0|監獄|かんごく
+0|添削|てんさく
+0|胞子|ほうし
+0|休憩|きゅうけい
+0|敢行|かんこう
+0|悲哀|ひあい
+0|卸売|おろしうり
+0|常軌|じょうき
+0|風袋|ふうたい
+0|丘陵|きゅうりょう
+0|鎮静|ちんせい
+0|了解|りょうかい
+0|裸体|らたい
+0|貧乏|びんぼう
+0|絞り染め|しぼりぞめ
+0|城郭|じょうかく
+0|隆起|りゅうき
+0|分泌物|ぶんぴつぶつ
+0|撃墜|げきつい
+0|碑文|ひぶん
+0|餓死|がし
+0|動揺|どうよう
+0|結晶|けっしょう
+0|邪魔|じゃま
+0|邦楽|ほうがく
+0|一掃|いっそう
+0|回顧|かいこ
+0|怠業|たいぎょう
+0|恐慌|きょうこう
+0|西欧|せいおう
+0|老婆|ろうば
+0|揺り籠|ゆりかご
+0|修繕|しゅうぜん
+0|待遇|たいぐう
+0|猟師|りょうし
+0|邦人|ほうじん
+0|採択|さいたく
+0|崩落|ほうらく
+0|魂胆|こんたん
+0|紺色|こんいろ
+0|虐殺|ぎゃくさつ
+0|空虚|くうきょ
+0|失墜|しっつい
+0|慕情|ぼじょう
+0|特殊|とくしゅ
+0|抽出|ちゅうしゅつ
+0|捕縛|ほばく
+0|施錠|せじょう
+0|譲歩|じょうほ
+0|双眼鏡|そうがんきょう
+0|塗装|とそう
+0|石碑|せきひ
+0|契機|けいき
+0|湖畔|こはん
+0|慈善|じぜん
+0|魔法|まほう
+0|又の名|またのな
+0|遭難者|そうなんしゃ
+0|連携|れんけい
+0|審査|しんさ
+0|債務|さいむ
+0|糧食|りょうしょく
+0|国債|こくさい
+0|冗談|じょうだん
+0|削減|さくげん
+0|倹約|けんやく
+0|隆盛|りゅうせい
+0|内紛|ないふん
+0|自炊|じすい
+0|起伏|きふく
+0|傾聴|けいちょう
+0|禁忌|きんき
+0|子豚|こぶた
+0|穏便|おんびん
+0|塗料|とりょう
+0|お嬢様|おじょうさま
+0|某国|ぼうこく
+0|応募|おうぼ
+0|潤滑|じゅんかつ
+0|契約|けいやく
+0|脅迫|きょうはく
+0|大胆|だいたん
+0|妨害|ぼうがい
+0|視聴|しちょう
+0|老衰|ろうすい
+0|黙契|もっけい
+0|解雇|かいこ
+0|詠唱|えいしょう
+0|転換|てんかん
+0|排気|はいき
+0|赴任地|ふにんち
+0|遵奉|じゅんぽう
+0|喚声|かんせい
+0|犠打|ぎだ
+0|湿原|しつげん
+0|免許|めんきょ
+0|常駐|じょうちゅう
+0|締結|ていけつ
+0|苗木|なえぎ
+0|摂理|せつり
+0|奨励|しょうれい
+0|絶佳|ぜっか
+0|画廊|がろう
+0|車掌|しゃしょう
+0|削除|さくじょ
+0|絞殺|こうさつ
+0|仕掛け|しかけ
+0|遂行|すいこう
+0|思慕|しぼ
+0|摂取|せっしゅ
+0|巨匠|きょしょう
+0|提携|ていけい
+0|外郭|がいかく
+0|施設|しせつ
+0|墜落|ついらく
+0|遺漏|いろう
+0|一分一厘|いちぶいちりん
+0|該当|がいとう
+0|掲載|けいさい
+0|遭遇|そうぐう
+0|紛争|ふんそう
+0|開催|かいさい
+0|幽玄|ゆうげん
+0|天然痘|てんねんとう
+0|霊魂|れいこん
+0|岳父|がくふ
+0|謙譲|けんじょう
+0|陰謀|いんぼう
+0|挙措|きょそ
+0|結託|けったく
+0|嫁入り|よめいり
+0|疾患|しっかん
+0|雨漏り|あまもり
+0|愚劣|ぐれつ
+0|滝口|たきぐち
+0|埋蔵|まいぞう
+0|雪辱|せつじょく
+0|棋士|きし
+0|切符|きっぷ
+0|出帆|しゅっぱん
+0|半鐘|はんしょう
+0|勘定|かんじょう
+0|靴擦れ|くつずれ
+0|該博|がいはく
+0|排斥|はいせき
+0|凝視|ぎょうし
+0|潜在|せんざい
+0|滞在|たいざい
+0|団塊|だんかい
+0|破廉恥|はれんち
+0|渋滞|じゅうたい
+0|廃藩置県|はいはんちけん
+0|果敢|かかん
+0|激励|げきれい
+0|歌姫|うたひめ
+0|胎児|たいじ
+1|疾風迅雷|しっぷうじんらい|行動がすばやく、勢いが激しいこと
+1|二者択一|にしゃたくいつ|二つのうち、どちらか一方を選ぶこと
+1|意気揚々|いきようよう|得意で誇らしげなさま
+1|奇怪千万|きかいせんばん|非常にあやしく不思議なこと
+1|孤城落日|こじょうらくじつ|勢いが衰え、助けもなく心細いさま
+1|神出鬼没|しんしゅつきぼつ|自由自在に現れたり隠れたりすること
+1|新陳代謝|しんちんたいしゃ|古いものが新しいものと次々に入れ替わること
+1|冠婚葬祭|かんこんそうさい|元服・婚礼・葬儀・祭礼の四つの重要な儀式
+1|終始一貫|しゅうしいっかん|始めから終わりまで態度や考えを変えないこと
+1|試行錯誤|しこうさくご|試みと失敗を重ねながら解決に近づくこと
+1|巧言令色|こうげんれいしょく|言葉を飾り、顔つきをつくろって人にこびること
+1|粒々辛苦|りゅうりゅうしんく|こつこつと苦労を重ねること
+1|換骨奪胎|かんこつだったい|先人の作品をもとに、独自の新しい作品を作ること
+1|面目躍如|めんもくやくじょ|世間の評価にふさわしい活躍をするさま
+1|佳人薄命|かじんはくめい|美しい人は、とかく不幸であったり短命であったりすること
+1|支離滅裂|しりめつれつ|ばらばらで筋道が通らないこと
+1|感慨無量|かんがいむりょう|はかり知れないほど深く身にしみて感じること
+1|喜怒哀楽|きどあいらく|喜び・怒り・悲しみ・楽しみ。人間のさまざまな感情
+1|四分五裂|しぶんごれつ|ばらばらに分裂して秩序を失うこと
+1|吉凶禍福|きっきょうかふく|縁起のよいことと悪いこと、災いと幸い
+1|免許皆伝|めんきょかいでん|師がその道の奥義をすべて弟子に伝えること
+1|円転滑脱|えんてんかつだつ|言動が滑らかで、物事を角を立てずに進めること
+1|鶏口牛後|けいこうぎゅうご|大きな集団の末端より、小さな集団の長がよいということ
+1|器用貧乏|きようびんぼう|何でも器用にこなすため、かえって大成しないこと
+1|虚々実々|きょきょじつじつ|互いに計略や技を尽くして戦うこと
+1|緩急自在|かんきゅうじざい|速度や調子を思いのままに操ること
+1|零細企業|れいさいきぎょう|規模がきわめて小さい企業
+1|粗製濫造|そせいらんぞう|質の悪い品をむやみに多く作ること
+1|孤立無援|こりつむえん|ひとりぼっちで助けてくれる人がいないこと
+1|一喜一憂|いっきいちゆう|状況が変わるたびに喜んだり心配したりすること
+1|大慈大悲|だいじだいひ|広く大きな仏の慈悲
+1|土崩瓦解|どほうがかい|物事が根本から崩れ、手の施しようがないこと
+1|天下無双|てんかむそう|世の中に並ぶ者がいないほどすぐれていること
+1|勇猛果敢|ゆうもうかかん|勇ましく強く、思い切って物事を行うこと
+1|大胆不敵|だいたんふてき|度胸があって何も恐れないこと
+1|深謀遠慮|しんぼうえんりょ|先々まで見通して、深く考えを巡らすこと
+1|気炎万丈|きえんばんじょう|意気込みが非常に盛んなこと
+1|愚者一得|ぐしゃいっとく|愚かな者でも、たまには名案を出すということ
+1|霊魂不滅|れいこんふめつ|肉体が滅んでも魂は存在し続けるという考え
+1|温厚篤実|おんこうとくじつ|人柄が穏やかで情に厚く誠実なこと
+1|自縄自縛|じじょうじばく|自分の言動で自分の動きがとれなくなること
+1|意気衝天|いきしょうてん|意気込みが天を突くほど盛んなこと
+1|清廉潔白|せいれんけっぱく|心が清く、私欲や後ろ暗いところがないこと
+2|鶏|にわとり・とり
+2|撮る|とる
+2|拘る|こだわる
+2|悦ぶ|よろこぶ
+2|搾る|しぼる
+2|潜む|ひそむ
+2|緩い|ゆるい
+2|埋まる|うまる
+2|慌てる|あわてる
+2|奉る|たてまつる
+2|随う|したがう
+2|敢えて|あえて
+2|克つ|かつ
+2|粗い|あらい
+2|宴|うたげ
+2|揺る|ゆる
+2|潤す|うるおす
+2|幽か|かすか
+2|掛かる|かかる
+2|施す|ほどこす
+2|酔う|よう
+2|帝|みかど
+2|憩い|いこい
+2|潤う|うるおう
+2|犠|いけにえ
+2|欺く|あざむく
+2|妨げる|さまたげる
+2|岳|たけ
+2|緩める|ゆるめる
+2|零す|こぼす
+2|又|また
+2|揺れる|ゆれる
+2|凝る|こる
+2|倣う|ならう
+2|憂える|うれえる
+2|請ける|うける
+2|猟る|あさる
+2|某|それがし・なにがし
+2|伏す|ふす
+2|審らか|つまびらか
+2|崩れる|くずれる
+2|忌まわしい|いまわしい
+2|飽きる|あきる
+2|揚げる|あげる
+2|請う|こう
+2|奪う|うばう
+2|覆す|くつがえす
+2|絞まる|しまる
+2|脅かす|おびやかす・おどかす
+2|伸ばす|のばす
+2|房|ふさ
+2|隔てる|へだてる
+2|偶|たまたま
+2|揺らぐ|ゆらぐ
+2|伴う|ともなう
+2|塊|かたまり
+2|錬る|ねる
+2|覆う|おおう
+2|甲|きのえ
+2|墜ちる|おちる
+2|豚|ぶた
+2|鐘|かね
+2|塗す|まぶす
+2|悔やむ|くやむ
+2|怠ける|なまける
+2|揺する|ゆする
+2|脅す|おどす
+2|喚く|わめく
+2|倹しい|つましい
+2|紛らす|まぎらす
+2|炊く|たく
+2|焦がれる|こがれる
+2|詠う|うたう
+2|怠る|おこたる
+2|塗れる|まみれる
+2|滑る|すべる
+2|了える|おえる
+2|辛い|からい・つらい
+2|緊める|しめる
+2|姫|ひめ
+2|伸べる|のべる
+2|漏れる|もれる
+2|揺さぶる|ゆさぶる
+2|悔いる|くいる
+2|恨めしい|うらめしい
+2|掃く|はく
+2|硬い|かたい
+2|励む|はげむ
+2|企てる|くわだてる
+2|昇る|のぼる
+2|飽かす|あかす
+2|概ね|おおむね
+2|帆|ほ
+2|礎|いしずえ
+2|契る|ちぎる
+2|憎しみ|にくしみ
+2|殴る|なぐる
+2|緩む|ゆるむ
+2|換える|かえる
+2|託つ|かこつ
+2|遭う|あう
+2|惜しむ|おしむ
+2|哀れ|あわれ
+2|啓く|ひらく
+2|携える|たずさえる
+2|憂い|うれい・うい
+2|怠い|だるい
+2|伏せる|ふせる
+2|卑しめる|いやしめる
+2|潤む|うるむ
+2|紛らわす|まぎらわす
+2|縫う|ぬう
+2|雇う|やとう
+2|絞める|しめる
+2|侍|さむらい
+2|架ける|かける
+2|譲る|ゆずる
+2|巧み|たくみ
+2|超す|こす
+2|慌ただしい|あわただしい
+2|哀れむ|あわれむ
+2|嫁ぐ|とつぐ
+2|粘る|ねばる
+2|暫く|しばらく
+2|華やか|はなやか
+2|凍る|こおる
+2|翻る|ひるがえる
+2|撮む|つまむ
+2|凍える|こごえる
+2|葬る|ほうむる
+2|袋|ふくろ
+2|邦|くに
+2|繕う|つくろう
+2|憩う|いこう
+2|募る|つのる
+2|揚がる|あがる
+2|換わる|かわる
+2|既に|すでに
+2|憎む|にくむ
+2|鎮まる|しずまる
+2|瀬|せ
+2|蛮|えびす
+2|侍る|はべる
+2|聴く|きく
+2|如し|ごとし
+2|苗|なえ
+2|滑らか|なめらか
+2|架かる|かかる
+2|慕う|したう
+2|凝らす|こらす
+2|忌む|いむ
+2|措く|おく
+2|怪しむ|あやしむ
+2|乏しい|とぼしい
+2|婿|むこ
+2|謀|はかりごと
+2|華|はな
+2|覆る|くつがえる
+2|凍てる|いてる
+2|湿る|しめる
+2|抑える|おさえる
+2|諮る|はかる
+2|糧|かて
+2|双ぶ|ならぶ
+2|縛る|しばる
+2|虚ろ|うつろ
+2|揺るぐ|ゆるぐ
+2|阻む|はばむ
+2|伐る|きる
+2|掌る|つかさどる
+2|綱|つな
+2|励ます|はげます
+2|嫁|よめ
+2|卸|おろし
+2|癖|くせ
+2|稚い|いとけない
+2|膨れる|ふくれる
+2|篤い|あつい
+2|冠|かんむり
+2|貫く|つらぬく
+2|紛れる|まぎれる
+2|超える|こえる
+2|恨む|うらむ
+2|幻|まぼろし
+2|埋もれる|うもれる
+2|又は|または
+2|裸|はだか
+2|遂に|ついに
+2|赴く|おもむく
+2|擦れる|すれる
+2|抑|そもそも
+2|桑|くわ
+2|膨らむ|ふくらむ
+2|猟|かり
+2|餓える|うえる
+2|免れる|まぬかれる
+2|滝|たき
+2|潜る|もぐる・くぐる
+2|惜しい|おしい
+2|楼|たかどの
+2|締める|しめる
+2|滞る|とどこおる
+2|裂ける|さける
+2|愚か|おろか
+2|埋める|うめる・うずめる
+2|掛|かかり
+2|殊に|ことに
+2|翻す|ひるがえす
+2|粋|いき
+2|辱める|はずかしめる
+2|漂う|ただよう
+2|卸す|おろす
+2|緩やか|ゆるやか
+2|携わる|たずさわる
+2|託ける|かこつける
+2|彫る|ほる
+2|濫りに|みだりに
+2|遂げる|とげる
+2|摂る|とる
+2|碑|いしぶみ
+2|魂|たましい
+2|湿す|しめす
+2|締まる|しまる
+2|伐つ|うつ
+2|怪しい|あやしい
+2|漏る|もる
+2|芳しい|かんばしい
+2|斥ける|しりぞける
+2|峡|はざま
+2|拘わる|かかわる
+2|胎む|はらむ
+2|削ぐ|そぐ
+2|陵|みささぎ
+2|裂く|さく
+2|焦る|あせる
+2|掌|てのひら・たなごころ
+2|胆|きも
+2|塗る|ぬる
+2|隔たる|へだたる
+2|慕わしい|したわしい
+2|畔|ほとり・あぜ
+2|邪|よこしま
+2|顧みる|かえりみる
+2|慈しむ|いつくしむ
+2|焦れる|じれる
+2|乙|きのと
+2|巧い|うまい
+2|揺すぶる|ゆすぶる
+2|凍みる|しみる
+2|絞る|しぼる
+2|慰める|なぐさめる
+2|零れる|こぼれる
+2|誘う|さそう・いざなう
+2|焦らす|じらす
+2|衝く|つく
+2|鍛える|きたえる
+2|寿|ことぶき
+2|漏らす|もらす
+2|企む|たくらむ
+2|慰む|なぐさむ
+2|鋳る|いる
+2|焦げる|こげる
+2|促す|うながす
+2|穏やか|おだやか
+2|肝|きも
+2|墨|すみ
+2|悔しい|くやしい
+2|穂|ほ
+2|憎らしい|にくらしい
+2|鎮める|しずめる
+2|鯨|くじら
+2|控える|ひかえる
+2|殊更|ことさら
+2|炎|ほのお
+2|掲げる|かかげる
+2|哀しい|かなしい
+2|賢い|かしこい
+2|霊|たま
+2|卑しい|いやしい
+2|悟る|さとる
+2|焦がす|こがす
+2|卑しむ|いやしむ
+2|虐げる|しいたげる
+2|滅ぼす|ほろぼす
+2|匠|たくみ
+2|滅びる|ほろびる
+2|徐に|おもむろに
+2|紛らわしい|まぎらわしい
+2|詠む|よむ
+2|遇う|あう
+2|孔|あな
+2|慨く|なげく
+2|虚しい|むなしい
+2|双|ふた
+2|憎い|にくい
+2|棄てる|すてる
+2|衰える|おとろえる
+2|択ぶ|えらぶ
+2|謀る|はかる
+2|擦る|する・こする
+2|削る|けずる
+2|崩す|くずす
+2|掛ける|かける
+2|華々しい|はなばなしい
+2|催す|もよおす
+2|伸びる|のびる
+2|匿う|かくまう
+</script>
+<script type="text/plain" id="data-p2">
+0|拙速|せっそく
+0|陶窯|とうよう
+0|初霜|はつしも
+0|褒賞|ほうしょう
+0|紙幣|しへい
+0|訴訟|そしょう
+0|法廷|ほうてい
+0|蚊帳|かや
+0|迷妄|めいもう
+0|嗣子|しし
+0|落下傘|らっかさん
+0|研磨|けんま
+0|釣り合い|つりあい
+0|長江|ちょうこう
+0|撤去|てっきょ
+0|入り江|いりえ
+0|婚姻届|こんいんとどけ
+0|枯渇|こかつ
+0|唯美主義|ゆいびしゅぎ
+0|因循|いんじゅん
+0|災厄|さいやく
+0|逸話|いつわ
+0|窮屈|きゅうくつ
+0|球茎|きゅうけい
+0|高尚|こうしょう
+0|頑固|がんこ
+0|賄賂|わいろ
+0|乾酪|かんらく
+0|玉砕|ぎょくさい
+0|褒美|ほうび
+0|急逝|きゅうせい
+0|威嚇|いかく
+0|悪臭|あくしゅう
+0|睡魔|すいま
+0|喝破|かっぱ
+0|平衡|へいこう
+0|管弦楽|かんげんがく
+0|伯仲|はくちゅう
+0|連覇|れんぱ
+0|逐次|ちくじ
+0|陥没|かんぼつ
+0|酷暑|こくしょ
+0|自刃|じじん
+0|禅尼|ぜんに
+0|沸騰|ふっとう
+0|建坪|たてつぼ
+0|謁見式|えっけんしき
+0|寛厳|かんげん
+0|稼働|かどう
+0|側溝|そっこう
+0|座礁|ざしょう
+0|懐中|かいちゅう
+0|戸籍謄本|こせきとうほん
+0|家僕|かぼく
+0|邸宅|ていたく
+0|爵位|しゃくい
+0|崇拝|すうはい
+0|料亭|りょうてい
+0|雪渓|せっけい
+0|富裕|ふゆう
+0|妄信|もうしん
+0|和尚|おしょう
+0|弔問|ちょうもん
+0|弔辞|ちょうじ
+0|拙劣|せつれつ
+0|遮断|しゃだん
+0|俊才|しゅんさい
+0|姻族|いんぞく
+0|妊婦|にんぷ
+0|繊細|せんさい
+0|漬物|つけもの
+0|恐喝|きょうかつ
+0|川柳|せんりゅう
+0|凶刃|きょうじん
+0|碁盤|ごばん
+0|弾劾|だんがい
+0|叙述|じょじゅつ
+0|睡眠|すいみん
+0|詐欺|さぎ
+0|奔走|ほんそう
+0|嫌疑|けんぎ
+0|損害賠償|そんがいばいしょう
+0|真偽|しんぎ
+0|首肯|しゅこう
+0|昆虫採集|こんちゅうさいしゅう
+0|読唇術|どくしんじゅつ
+0|喪主|もしゅ
+0|重症|じゅうしょう
+0|津波|つなみ
+0|徹夜|てつや
+0|軍曹|ぐんそう
+0|謙譲|けんじょう
+0|賠償金|ばいしょうきん
+0|制覇|せいは
+0|懲戒|ちょうかい
+0|渓流|けいりゅう
+0|堕落|だらく
+0|督促|とくそく
+0|真珠|しんじゅ
+0|尊崇|そんすう
+0|板塀|いたべい
+0|苦渋|くじゅう
+0|愛猫|あいびょう
+0|摩滅|まめつ
+0|係累|けいるい
+0|褐色|かっしょく
+0|醸成|じょうせい
+0|覇権|はけん
+0|所轄|しょかつ
+0|附属|ふぞく
+0|困窮|こんきゅう
+0|中庸|ちゅうよう
+0|租借|そしゃく
+0|肯定|こうてい
+0|准将|じゅんしょう
+0|貝殻|かいがら
+0|悠久|ゆうきゅう
+0|丙種|へいしゅ
+0|泥土|でいど
+0|購入|こうにゅう
+0|借款|しゃっかん
+0|見据える|みすえる
+0|王妃|おうひ
+0|漆器|しっき
+0|枢要|すうよう
+0|畝織|うねおり
+0|韻律|いんりつ
+0|徹底|てってい
+0|出奔|しゅっぽん
+0|度量衡|どりょうこう
+0|泰然|たいぜん
+0|襟首|えりくび
+0|挑戦|ちょうせん
+0|擬音|ぎおん
+0|頒布|はんぷ
+0|結核|けっかく
+0|荘厳|そうごん
+0|懐古|かいこ
+0|壮観|そうかん
+0|惨禍|さんか
+0|侯爵|こうしゃく
+0|座禅|ざぜん
+0|購買|こうばい
+0|妄想|もうそう
+0|蛇行|だこう
+0|蛍光|けいこう
+0|拒否|きょひ
+0|補充|ほじゅう
+0|亭主|ていしゅ
+0|紛糾|ふんきゅう
+0|融合|ゆうごう
+0|堀端|ほりばた
+0|端緒|たんしょ
+0|俊足|しゅんそく
+0|瓶詰|びんづめ
+0|窯業|ようぎょう
+0|救命艇|きゅうめいてい
+0|尼寺|あまでら
+0|購読|こうどく
+0|症状|しょうじょう
+0|麻糸|あさいと
+0|撤退|てったい
+0|肌着|はだぎ
+0|来賓|らいひん
+0|肯定的|こうていてき
+0|駐屯|ちゅうとん
+0|花瓶|かびん
+0|心神耗弱|しんしんこうじゃく
+0|監督|かんとく
+0|拝謁|はいえつ
+0|硫酸|りゅうさん
+0|罷業|ひぎょう
+0|検索|けんさく
+0|紡績|ぼうせき
+0|扶助|ふじょ
+0|官邸|かんてい
+0|愉快|ゆかい
+0|発祥|はっしょう
+0|哀悼|あいとう
+0|折衷|せっちゅう
+0|口唇|こうしん
+0|男爵|だんしゃく
+0|忍耐|にんたい
+0|実践的|じっせんてき
+0|贈呈|ぞうてい
+0|献立|こんだて
+0|挟み撃ち|はさみうち
+0|浦里|うらざと
+0|後戻り|あともどり
+0|主宰|しゅさい
+0|充満|じゅうまん
+0|歯磨き|はみがき
+0|銘柄|めいがら
+0|靴下|くつした
+0|長逝|ちょうせい
+0|消耗|しょうもう
+0|抹消|まっしょう
+0|厳粛|げんしゅく
+0|沸点|ふってん
+0|別枠|べつわく
+0|庶民|しょみん
+0|過疎|かそ
+0|凸版|とっぱん
+0|果汁|かじゅう
+0|暗礁|あんしょう
+0|舶来|はくらい
+0|消火栓|しょうかせん
+0|下賜|かし
+0|寛容|かんよう
+0|糾弾|きゅうだん
+0|殉職|じゅんしょく
+0|漸進|ぜんしん
+0|天涯|てんがい
+0|恭賀新年|きょうがしんねん
+0|残忍|ざんにん
+0|懲罰|ちょうばつ
+0|遷都|せんと
+0|頻繁|ひんぱん
+0|余薫|よくん
+0|拐帯|かいたい
+0|屯田兵|とんでんへい
+0|述懐|じゅっかい
+0|製靴|せいか
+0|一喝|いっかつ
+0|謁見|えっけん
+0|鉄瓶|てつびん
+0|十把一絡げ|じっぱひとからげ
+0|時宜|じぎ
+0|披見|ひけん
+0|挿し絵|さしえ
+0|素肌|すはだ
+0|盗塁|とうるい
+0|伯叔|はくしゅく
+0|均衡|きんこう
+0|迅速|じんそく
+0|盲導犬|もうどうけん
+0|蚊柱|かばしら
+0|病棟|びょうとう
+0|分析|ぶんせき
+0|傑作|けっさく
+0|無駄|むだ
+0|窃取|せっしゅ
+0|書斎|しょさい
+0|大尉|たいい
+0|混紡|こんぼう
+0|本棚|ほんだな
+0|渓谷|けいこく
+0|呉服|ごふく
+0|傑出|けっしゅつ
+0|禅宗|ぜんしゅう
+0|循環|じゅんかん
+0|音韻|おんいん
+0|愁傷|しゅうしょう
+0|桟道|さんどう
+0|虚偽|きょぎ
+0|栽培|さいばい
+0|激甚|げきじん
+0|把持|はじ
+0|疫病|えきびょう
+0|呉音|ごおん
+0|執行猶予|しっこうゆうよ
+0|昆虫|こんちゅう
+0|絶倫|ぜつりん
+0|賓客|ひんきゃく
+0|独身寮|どくしんりょう
+0|畝間|うねま
+0|石垣|いしがき
+0|下痢|げり
+0|庶事|しょじ
+0|薫風|くんぷう
+0|不偏|ふへん
+0|廃止|はいし
+0|不貞|ふてい
+0|砕氷|さいひょう
+0|妊娠中|にんしんちゅう
+0|怠惰|たいだ
+0|清涼|せいりょう
+0|寮生|りょうせい
+0|感銘|かんめい
+0|恐竜|きょうりゅう
+0|寡占|かせん
+0|蛍火|ほたるび
+0|外堀|そとぼり
+0|窃盗|せっとう
+0|美醜|びしゅう
+0|疎遠|そえん
+0|約款|やっかん
+0|境涯|きょうがい
+0|煩悩|ぼんのう
+0|革靴|かわぐつ
+0|駄作|ださく
+0|併用|へいよう
+0|核心|かくしん
+0|摩天楼|まてんろう
+0|推奨|すいしょう
+0|伯爵|はくしゃく
+0|出棺|しゅっかん
+0|媒酌|ばいしゃく
+0|平癒|へいゆ
+0|逐一|ちくいち
+0|昆布|こんぶ
+0|勅命|ちょくめい
+0|嫡子|ちゃくし
+0|熟睡|じゅくすい
+0|吉祥|きっしょう
+0|銃弾|じゅうだん
+0|挑戦者|ちょうせんしゃ
+0|盲点|もうてん
+0|珠算|しゅざん
+0|歯槽|しそう
+0|拷問|ごうもん
+0|倫理|りんり
+0|酪農|らくのう
+0|缶詰|かんづめ
+0|戸棚|とだな
+0|奨学金|しょうがくきん
+0|製缶|せいかん
+0|肖像画|しょうぞうが
+0|誓詞|せいし
+0|据え置き|すえおき
+0|嫌悪|けんお
+0|変遷|へんせん
+0|儒教|じゅきょう
+0|垣根|かきね
+0|侮辱|ぶじょく
+0|大詔|たいしょう
+0|媒体|ばいたい
+0|寧日|ねいじつ
+0|今暁|こんぎょう
+0|泥沼|どろぬま
+0|山繭|やままゆ
+0|洪積層|こうせきそう
+0|過褒|かほう
+0|洗濯機|せんたくき
+0|拒絶|きょぜつ
+0|渋滞|じゅうたい
+0|剛胆|ごうたん
+0|但し書き|ただしがき
+0|勲章|くんしょう
+0|慶事|けいじ
+0|高騰|こうとう
+0|亜鉛|あえん
+0|硝酸|しょうさん
+0|渋面|じゅうめん
+0|一升|いっしょう
+0|挑発|ちょうはつ
+0|苦衷|くちゅう
+0|叔父|おじ
+0|墨汁|ぼくじゅう
+0|堪え難い|たえがたい
+0|江湖|こうこ
+0|殉死|じゅんし
+0|凹版|おうはん
+0|恩賜|おんし
+0|履物|はきもの
+0|化繊|かせん
+0|矯激|きょうげき
+0|返還|へんかん
+0|披露宴|ひろうえん
+0|献酬|けんしゅう
+0|患部|かんぶ
+0|甲乙丙|こうおつへい
+0|地下茎|ちかけい
+0|自粛|じしゅく
+0|画伯|がはく
+0|誘拐犯|ゆうかいはん
+0|水槽|すいそう
+0|逸脱|いつだつ
+0|逓増|ていぞう
+0|化粧品|けしょうひん
+0|惰眠|だみん
+0|杉林|すぎばやし
+0|俊敏|しゅんびん
+0|代償|だいしょう
+0|侮言|ぶげん
+0|赤痢|せきり
+0|享楽|きょうらく
+0|純朴|じゅんぼく
+0|機嫌|きげん
+0|培養|ばいよう
+0|威嚇射撃|いかくしゃげき
+0|寡黙|かもく
+0|患者|かんじゃ
+0|余裕|よゆう
+0|海藻|かいそう
+0|抹茶|まっちゃ
+0|収賄|しゅうわい
+0|柳腰|やなぎごし
+0|金剛力|こんごうりき
+0|酌量|しゃくりょう
+0|民事訴訟|みんじそしょう
+0|訴訟手続|そしょうてつづき
+0|大蛇|だいじゃ
+0|豪傑|ごうけつ
+0|硝石|しょうせき
+0|土壌汚染|どじょうおせん
+0|合併|がっぺい
+0|丁寧|ていねい
+0|謙虚|けんきょ
+0|貞淑|ていしゅく
+0|別棟|べつむね
+0|懸賞|けんしょう
+0|一斉|いっせい
+0|捜査|そうさ
+0|自堕落|じだらく
+0|不肖|ふしょう
+0|偽造|ぎぞう
+0|升目|ますめ
+0|法曹|ほうそう
+0|競艇|きょうてい
+0|渦潮|うずしお
+0|繁閑|はんかん
+0|一隅|いちぐう
+0|楽譜|がくふ
+0|履歴|りれき
+0|還元|かんげん
+0|虜囚|りょしゅう
+0|杉板|すぎいた
+0|懐妊|かいにん
+0|麻薬|まやく
+0|剰余|じょうよ
+0|恭順|きょうじゅん
+0|年貢|ねんぐ
+0|朝貢|ちょうこう
+0|洗濯物|せんたくもの
+0|過剰|かじょう
+0|素朴|そぼく
+0|頻度|ひんど
+0|麻酔|ますい
+0|拳銃|けんじゅう
+0|排水溝|はいすいこう
+0|繭糸|けんし
+0|駄菓子|だがし
+0|吟醸|ぎんじょう
+0|閑散|かんさん
+0|潔斎|けっさい
+0|詩吟|しぎん
+0|艦艇|かんてい
+0|適宜|てきぎ
+0|痴態|ちたい
+0|洪水|こうずい
+0|空洞|くうどう
+0|詔勅|しょうちょく
+0|釣果|ちょうか
+0|殺菌|さっきん
+0|円筒|えんとう
+0|醜態|しゅうたい
+0|貞操|ていそう
+0|学習塾|がくしゅうじゅく
+0|荒涼|こうりょう
+0|主賓|しゅひん
+0|学閥|がくばつ
+0|惰性|だせい
+0|石棺|せっかん
+0|抄録|しょうろく
+0|尉官|いかん
+0|渇望|かつぼう
+0|逝去|せいきょ
+0|懲役|ちょうえき
+0|謄写|とうしゃ
+0|探偵|たんてい
+0|宵の口|よいのくち
+0|左遷|させん
+0|謹聴|きんちょう
+0|竜宮|りゅうぐう
+0|顕著|けんちょ
+0|血栓|けっせん
+0|渇水|かっすい
+0|安寧|あんねい
+0|搭乗券|とうじょうけん
+0|蛇口|じゃぐち
+0|選択肢|せんたくし
+0|下肢|かし
+0|塑像|そぞう
+0|謙遜|けんそん
+0|星霜|せいそう
+0|苦吟|くぎん
+0|私淑|ししゅく
+0|一括|いっかつ
+0|春宵|しゅんしょう
+0|艦隊|かんたい
+0|岬巡り|みさきめぐり
+0|洞察|どうさつ
+0|閑静|かんせい
+0|偏食|へんしょく
+0|宰領|さいりょう
+0|上棟|じょうとう
+0|片隅|かたすみ
+0|地殻|ちかく
+0|逓減|ていげん
+0|清浄|せいじょう
+0|翁面|おきなめん
+0|発泡|はっぽう
+0|閣僚|かくりょう
+0|甚大|じんだい
+0|貫徹|かんてつ
+0|炎症|えんしょう
+0|奇矯|ききょう
+0|据え付け|すえつけ
+0|教唆|きょうさ
+0|堪能|たんのう
+0|亜流|ありゅう
+0|継嗣|けいし
+0|暴騰|ぼうとう
+0|漆黒|しっこく
+0|亭主関白|ていしゅかんぱく
+0|診察|しんさつ
+0|包括|ほうかつ
+0|乾漆|かんしつ
+0|軟弱|なんじゃく
+0|雰囲気|ふんいき
+0|浦風|うらかぜ
+0|租税|そぜい
+0|塩漬け|しおづけ
+0|水泡|すいほう
+0|門扉|もんぴ
+0|彫塑|ちょうそ
+0|硫化|りゅうか
+0|諭旨|ゆし
+0|仙人|せんにん
+0|尼僧|にそう
+0|妊娠|にんしん
+0|陥落|かんらく
+0|衷心|ちゅうしん
+0|寛大|かんだい
+0|挿話|そうわ
+0|応酬|おうしゅう
+0|網羅|もうら
+0|虞犯|ぐはん
+0|猿人|えんじん
+0|枢軸|すうじく
+0|挿入|そうにゅう
+0|漠然|ばくぜん
+0|洗浄|せんじょう
+0|干渉|かんしょう
+0|悼辞|とうじ
+0|浄化|じょうか
+0|捕虜|ほりょ
+0|更迭|こうてつ
+0|統帥|とうすい
+0|封筒|ふうとう
+0|花柳|かりゅう
+0|硫安|りゅうあん
+0|四隅|よすみ
+0|模擬|もぎ
+0|誘拐|ゆうかい
+0|開襟|かいきん
+0|発憤|はっぷん
+0|王侯|おうこう
+0|亜熱帯|あねったい
+0|婚姻|こんいん
+0|解剖|かいぼう
+0|公僕|こうぼく
+0|弁償|べんしょう
+0|洗濯|せんたく
+0|勇壮|ゆうそう
+0|捕虜収容所|ほりょしゅうようじょ
+0|窯元|かまもと
+0|特捜|とくそう
+0|一抹|いちまつ
+0|柔軟|じゅうなん
+0|猫舌|ねこじた
+0|出稼ぎ|でかせぎ
+0|元帥|げんすい
+0|薫陶|くんとう
+0|公妃|こうひ
+0|坪数|つぼすう
+0|喪服|もふく
+0|便宜|べんぎ
+0|搭載|とうさい
+0|漸次|ぜんじ
+0|豪邸|ごうてい
+0|貢献|こうけん
+0|地肌|じはだ
+0|奨励|しょうれい
+0|歯茎|はぐき
+0|扶養|ふよう
+0|重曹|じゅうそう
+0|徹宵|てっしょう
+0|定款|ていかん
+0|奔放|ほんぽう
+0|賜杯|しはい
+0|頒布会|はんぷかい
+0|憤慨|ふんがい
+0|給水栓|きゅうすいせん
+0|飢餓|きが
+0|死刑囚|しけいしゅう
+0|泰平|たいへい
+0|奮迅|ふんじん
+0|愚痴|ぐち
+0|硝煙|しょうえん
+0|償却|しょうきゃく
+0|植木鉢|うえきばち
+0|説諭|せつゆ
+0|還暦|かんれき
+0|板挟み|いたばさみ
+0|恭謙|きょうけん
+0|老翁|ろうおう
+0|木琴|もっきん
+0|打撲傷|だぼくしょう
+0|胸襟|きょうきん
+0|禍根|かこん
+0|履行|りこう
+0|顕微鏡|けんびきょう
+0|欠陥|けっかん
+0|摩擦|まさつ
+0|謄本|とうほん
+0|頑強|がんきょう
+0|刃先|はさき
+0|勅使|ちょくし
+0|棚田|たなだ
+0|返戻|へんれい
+0|甲殻類|こうかくるい
+0|軽侮|けいぶ
+0|往診|おうしん
+0|治癒|ちゆ
+0|化粧|けしょう
+0|懸命|けんめい
+0|別荘|べっそう
+0|把握|はあく
+0|空き缶|あきかん
+0|索引|さくいん
+0|人倫|じんりん
+0|凹凸|おうとつ
+0|殊勲|しゅくん
+0|多寡|たか
+0|幸甚|こうじん
+0|悠然|ゆうぜん
+0|汁粉|しるこ
+0|玉璽|ぎょくじ
+0|捜索|そうさく
+0|宣誓|せんせい
+0|懇談|こんだん
+0|実践|じっせん
+0|頒価|はんか
+0|凸レンズ|とつれんず
+0|撲滅|ぼくめつ
+0|叙情|じょじょう
+0|煮沸|しゃふつ
+0|中枢|ちゅうすう
+0|官僚|かんりょう
+0|診断|しんだん
+0|前栽|せんざい
+0|竜巻|たつまき
+0|広漠|こうばく
+0|逓信|ていしん
+0|自薦|じせん
+0|盲従|もうじゅう
+0|報酬|ほうしゅう
+0|搭乗|とうじょう
+0|杉並木|すぎなみき
+0|迅雷|じんらい
+0|壮大|そうだい
+0|融通|ゆうずう
+0|解剖学|かいぼうがく
+0|慶弔|けいちょう
+0|批准|ひじゅん
+0|粉砕|ふんさい
+0|宮廷|きゅうてい
+0|土壌|どじょう
+0|渉外|しょうがい
+0|斉唱|せいしょう
+0|開扉|かいひ
+0|遺憾|いかん
+0|坪庭|つぼにわ
+0|更迭人事|こうてつじんじ
+0|御璽|ぎょじ
+0|勅語|ちょくご
+0|食酢|しょくず
+0|謹賀|きんが
+0|酪農家|らくのうか
+0|盆栽|ぼんさい
+0|渦巻き|うずまき
+0|総帥|そうすい
+0|財閥|ざいばつ
+0|眺望|ちょうぼう
+0|旋律|せんりつ
+0|従僕|じゅうぼく
+0|愉悦|ゆえつ
+0|琴線|きんせん
+0|貨幣|かへい
+0|海溝|かいこう
+0|督励|とくれい
+0|弊社|へいしゃ
+0|紳士|しんし
+0|示唆|しさ
+0|繊維|せんい
+0|寄附|きふ
+0|透析|とうせき
+0|国璽|こくじ
+0|推薦|すいせん
+0|雨傘|あまがさ
+0|少尉|しょうい
+0|累計|るいけい
+0|後嗣|こうし
+0|総括|そうかつ
+0|雪化粧|ゆきげしょう
+0|頑丈|がんじょう
+0|桟敷|さじき
+0|脱臭|だっしゅう
+0|媒介|ばいかい
+0|血液循環|けつえきじゅんかん
+0|水筒|すいとう
+0|私塾|しじゅく
+0|糾明|きゅうめい
+0|斎場|さいじょう
+0|生涯|しょうがい
+0|交渉|こうしょう
+0|羅針盤|らしんばん
+0|厄介|やっかい
+0|禅寺|ぜんでら
+0|露顕|ろけん
+0|秩序|ちつじょ
+0|疫痢|えきり
+0|凡庸|ぼんよう
+0|村翁|そんおう
+0|披露|ひろう
+0|准教授|じゅんきょうじゅ
+0|鉢巻き|はちまき
+0|剛健|ごうけん
+0|囚人|しゅうじん
+0|解析|かいせき
+0|儒者|じゅしゃ
+0|宰相|さいしょう
+0|霜害|そうがい
+0|検疫|けんえき
+0|音痴|おんち
+0|納棺|のうかん
+0|蛍光灯|けいこうとう
+0|系譜|けいふ
+0|酷似|こくじ
+0|年譜|ねんぷ
+0|追悼|ついとう
+0|贈賄|ぞうわい
+0|義憤|ぎふん
+0|廃棄|はいき
+0|肢体|したい
+0|教諭|きょうゆ
+0|罷免|ひめん
+0|秀逸|しゅういつ
+0|気泡|きほう
+0|唯一|ゆいいつ
+0|予鈴|よれい
+0|潜水艦|せんすいかん
+0|眺め|ながめ
+0|情緒|じょうちょ
+0|哀愁|あいしゅう
+0|釣魚|ちょうぎょ
+0|疎外|そがい
+0|他薦|たせん
+0|賠償|ばいしょう
+0|石塀|いしべい
+0|窃盗犯|せっとうはん
+0|唯物論|ゆいぶつろん
+0|併記|へいき
+0|異臭|いしゅう
+0|庶務|しょむ
+0|懇意|こんい
+0|詐取|さしゅ
+0|飢え死に|うえじに
+0|疲弊|ひへい
+0|扶育|ふいく
+0|嫡男|ちゃくなん
+0|中核|ちゅうかく
+0|崇高|すうこう
+0|詔書|しょうしょ
+0|枠内|わくない
+0|文献|ぶんけん
+0|嫡流|ちゃくりゅう
+0|船舶|せんぱく
+0|妥結|だけつ
+0|朕|ちん
+0|淑女|しゅくじょ
+0|剖検|ぼうけん
+0|遍歴|へんれき
+0|払い戻し|はらいもどし
+0|直轄|ちょっかつ
+0|煩雑|はんざつ
+0|俸給|ほうきゅう
+0|尚且つ|なおかつ
+0|猶予|ゆうよ
+0|羅列|られつ
+0|本塁|ほんるい
+0|畝作り|うねづくり
+0|衣鉢|いはつ
+0|頻出|ひんしゅつ
+0|野猿|やえん
+0|藻類|そうるい
+0|表彰|ひょうしょう
+0|附則|ふそく
+0|培養土|ばいようど
+0|疾患|しっかん
+0|普遍|ふへん
+0|醜聞|しゅうぶん
+0|類人猿|るいじんえん
+0|遮光|しゃこう
+0|晩酌|ばんしゃく
+0|漸増|ぜんぞう
+0|赤褐色|せっかっしょく
+0|顕彰|けんしょう
+0|水仙|すいせん
+0|周旋|しゅうせん
+0|余韻|よいん
+0|荘重|そうちょう
+0|磨耗|まもう
+0|土塁|どるい
+0|煩忙|はんぼう
+0|藻くず|もくず
+0|免疫|めんえき
+0|囲碁|いご
+0|郷愁|きょうしゅう
+0|儒学|じゅがく
+0|叙勲|じょくん
+0|遍路|へんろ
+0|均斉|きんせい
+0|叔母|おば
+0|弾琴|だんきん
+0|擬態|ぎたい
+0|貝塚|かいづか
+0|弔電|ちょうでん
+0|窓枠|まどわく
+0|損耗|そんもう
+0|妃殿下|ひでんか
+0|泥酔|でいすい
+0|仙境|せんきょう
+0|由緒|ゆいしょ
+0|釣堀|つりぼり
+0|遮音|しゃおん
+0|無秩序|むちつじょ
+0|妥協|だきょう
+0|裕福|ゆうふく
+0|余剰|よじょう
+0|桟橋|さんばし
+0|悠長|ゆうちょう
+0|茶褐色|ちゃかっしょく
+0|撤回|てっかい
+0|風鈴|ふうりん
+0|窮地|きゅうち
+0|吟味|ぎんみ
+0|安泰|あんたい
+0|駆逐|くちく
+0|管轄|かんかつ
+0|飢渇|きかつ
+0|殉教|じゅんきょう
+0|偵察|ていさつ
+0|岩礁|がんしょう
+0|稚拙|ちせつ
+0|詐称|さしょう
+0|電鈴|でんれい
+0|開廷|かいてい
+0|蚊取り線香|かとりせんこう
+0|派閥|はばつ
+0|矯正|きょうせい
+0|升席|ますせき
+0|あり塚|ありづか
+0|露呈|ろてい
+0|塾生|じゅくせい
+0|妥当|だとう
+0|舶来品|はくらいひん
+0|年俸|ねんぽう
+0|誓約|せいやく
+0|地租|ちそ
+0|軟化|なんか
+0|享受|きょうじゅ
+0|茶漬け|ちゃづけ
+0|抗拒|こうきょ
+0|丙午|へいご
+0|稼業|かぎょう
+0|懇切|こんせつ
+0|学生寮|がくせいりょう
+0|挟撃|きょうげき
+0|諸侯|しょこう
+0|凹面鏡|おうめんきょう
+0|紡織|ぼうしょく
+0|納涼|のうりょう
+0|忍者|にんじゃ
+0|享年|きょうねん
+0|酢の物|すのもの
+0|抄本|しょうほん
+0|尚早|しょうそう
+0|猟銃|りょうじゅう
+0|懸念|けねん
+0|癒着|ゆちゃく
+0|同僚|どうりょう
+0|鉄扉|てっぴ
+0|細菌|さいきん
+0|一里塚|いちりづか
+0|上弦|じょうげん
+0|弦楽器|げんがっき
+0|静粛|せいしゅく
+0|早暁|そうぎょう
+0|砂漠|さばく
+0|抄訳|しょうやく
+0|繭玉|まゆだま
+0|浴槽|よくそう
+0|土塀|どべい
+0|減俸|げんぽう
+0|傘下|さんか
+0|駐屯地|ちゅうとんち
+0|武勲|ぶくん
+0|厄年|やくどし
+0|登庸|とうよう
+0|旋回|せんかい
+0|荒廃|こうはい
+0|碁石|ごいし
+0|打撲|だぼく
+0|災禍|さいか
+0|偏見|へんけん
+0|貞節|ていせつ
+0|金融|きんゆう
+0|軍艦|ぐんかん
+0|喪失|そうしつ
+0|表彰状|ひょうしょうじょう
+0|残酷|ざんこく
+0|暁天|ぎょうてん
+0|謹慎|きんしん
+0|紳士服|しんしふく
+0|内偵|ないてい
+0|紳士的|しんしてき
+0|醸造|じょうぞう
+0|充実|じゅうじつ
+0|造幣局|ぞうへいきょく
+0|渦中|かちゅう
+0|弊害|へいがい
+0|累積|るいせき
+0|肖像|しょうぞう
+0|雑菌|ざっきん
+0|人垣|ひとがき
+0|山猫|やまねこ
+0|質朴|しつぼく
+0|触媒|しょくばい
+0|酢酸|さくさん
+0|不愉快|ふゆかい
+0|銘菓|めいか
+0|洞穴|どうけつ
+0|可塑性|かそせい
+0|不祥事|ふしょうじ
+0|紅唇|こうしん
+0|慶祝|けいしゅく
+0|珠玉|しゅぎょく
+0|進呈|しんてい
+0|弾劾裁判|だんがいさいばん
+0|堪忍|かんにん
+1|安寧秩序|あんねいちつじょ|社会が穏やかで、秩序が保たれていること
+1|謹厳実直|きんげんじっちょく|慎み深く、まじめで正直なこと
+1|大喝一声|だいかついっせい|大声でひと声しかりつけること
+1|春宵一刻|しゅんしょういっこく|春の夜のひとときは、非常に価値があるということ
+1|時期尚早|じきしょうそう|まだその時期になっていないこと
+1|汗牛充棟|かんぎゅうじゅうとう|蔵書が非常に多いこと
+1|秩序整然|ちつじょせいぜん|物事の順序や決まりがきちんと整っていること
+1|勧善懲悪|かんぜんちょうあく|善い行いを勧め、悪い行いを懲らしめること
+1|気宇壮大|きうそうだい|心構えや発想が大きく立派なこと
+1|少壮気鋭|しょうそうきえい|若くて意気盛んで、将来が期待されること
+1|隠忍自重|いんにんじちょう|じっと我慢して、軽々しい行動をしないこと
+1|外柔内剛|がいじゅうないごう|外見は穏やかだが、内面はしっかりしていること
+1|堅忍不抜|けんにんふばつ|つらさに耐え、心を動かさないこと
+1|唯一無二|ゆいいつむに|ただ一つだけで、二つとないこと
+1|内憂外患|ないゆうがいかん|内にも外にも心配事が多いこと
+1|軽挙妄動|けいきょもうどう|軽はずみで向こう見ずな行動をすること
+1|寛仁大度|かんじんたいど|心が広く情け深く、度量が大きいこと
+1|放歌高吟|ほうかこうぎん|あたりかまわず大声で歌うこと
+1|興味津々|きょうみしんしん|興味が次々とわいて尽きないさま
+1|破邪顕正|はじゃけんしょう|誤った考えを打ち破り、正しい道理を示すこと
+1|精進潔斎|しょうじんけっさい|飲食や行いを慎み、心身を清めること
+1|人倫道徳|じんりんどうとく|人として守るべき道
+1|画竜点睛|がりょうてんせい|物事を完成させる最後の大切な仕上げ
+1|大言壮語|たいげんそうご|実力以上に大きなことを言うこと
+1|勢力伯仲|せいりょくはくちゅう|互いの力が接近し、優劣がつけにくいこと
+1|内疎外親|ないそがいしん|外見は親しげだが、内心ではうとんじること
+1|綱紀粛正|こうきしゅくせい|規律を引き締め、不正をなくすこと
+1|閑話休題|かんわきゅうだい|話を本筋に戻すときに用いる言葉。それはさておき
+1|初志貫徹|しょしかんてつ|初めに決めた志を最後まで貫き通すこと
+1|徹頭徹尾|てっとうてつび|最初から最後まで。あくまでも
+1|唯我独尊|ゆいがどくそん|自分だけがすぐれているとうぬぼれること
+1|迅速果断|じんそくかだん|すばやく決断し、思い切って行うこと
+1|泰然自若|たいぜんじじゃく|落ち着いていて物事に動じないさま
+1|森羅万象|しんらばんしょう|宇宙に存在するすべてのもの
+1|遺憾千万|いかんせんばん|非常に残念であること
+1|和洋折衷|わようせっちゅう|日本風と西洋風をほどよく取り合わせること
+1|不偏不党|ふへんふとう|どちらにも偏らず、公平な立場をとること
+1|頑固一徹|がんこいってつ|自分の考えや態度を曲げず、押し通すこと
+1|附和雷同|ふわらいどう|自分の考えがなく、むやみに他人の意見に従うこと(付和雷同とも書く)
+1|天涯孤独|てんがいこどく|身寄りが一人もなく、ひとりぼっちであること
+1|津々浦々|つつうらうら|全国のいたるところ
+1|獅子奮迅|ししふんじん|激しい勢いで物事に立ち向かうこと
+1|意馬心猿|いばしんえん|煩悩や欲望を抑えがたいこと
+1|弊衣破帽|へいいはぼう|身なりに構わない、粗野でむさくるしいさま
+1|泰山北斗|たいざんほくと|その分野で最も仰ぎ尊ばれる権威者
+1|普遍妥当|ふへんだとう|いつどこでも、すべてに当てはまること
+1|懇切丁寧|こんせつていねい|細かいところまで親切で行き届いていること
+1|暗中模索|あんちゅうもさく|手がかりのないまま、いろいろ試みること
+1|質実剛健|しつじつごうけん|飾り気がなくまじめで、心身ともに強いこと
+1|粉骨砕身|ふんこつさいしん|力の限り努力すること
+1|窮余一策|きゅうよいっさく|困り果てた末に思いついた、苦し紛れの方法
+1|一汁一菜|いちじゅういっさい|汁一品、おかず一品だけの質素な食事
+1|百八煩悩|ひゃくはちぼんのう|人間が持つ数多くの迷いや欲望
+1|悠々自適|ゆうゆうじてき|世間に煩わされず、心のままに暮らすこと
+1|享楽主義|きょうらくしゅぎ|楽しみにふけることを人生の目的とする考え方
+1|呉越同舟|ごえつどうしゅう|仲の悪い者同士が同じ場所や境遇にいること
+1|竜頭蛇尾|りゅうとうだび|初めは勢いがよいが、終わりは振るわないこと
+1|巧遅拙速|こうちせっそく|上手で遅いより、下手でも速いほうがよいということ
+2|奨める|すすめる
+2|薫る|かおる
+2|磨る|する
+2|粧う|よそおう
+2|賓|まろうど
+2|擬える|なぞらえる
+2|偽る|いつわる
+2|懇ろ|ねんごろ
+2|据わる|すわる
+2|偽|にせ
+2|窃かに|ひそかに
+2|疎か|おろそか
+2|弔う|とむらう
+2|汁|しる・つゆ
+2|崇める|あがめる
+2|砕く|くだく
+2|顕|あきらか
+2|琴|こと
+2|褒める|ほめる
+2|廃る|すたる
+2|括る|くくる
+2|据える|すえる
+2|尼|あま
+2|戻る|もどる
+2|溝|みぞ・どぶ
+2|陥る|おちいる
+2|浄める|きよめる
+2|珠|たま
+2|磨ぐ|とぐ
+2|岬|みさき
+2|捜す|さがす
+2|癒やす|いやす
+2|憾む|うらむ
+2|弊れる|つかれる
+2|拙い|つたない・まずい
+2|勲|いさお
+2|痴|おろか
+2|還る|かえる
+2|枢|とぼそ
+2|挑む|いどむ
+2|漬かる|つかる
+2|頑な|かたくな
+2|渋い|しぶい
+2|傘|かさ
+2|併せる|あわせる
+2|洞|ほら
+2|騰る|あがる
+2|賄う|まかなう
+2|但し|ただし
+2|沸く|わく
+2|慶ぶ|よろこぶ
+2|飢える|うえる
+2|江|え
+2|渋|しぶ
+2|砕ける|くだける
+2|棺|ひつぎ
+2|献る|たてまつる
+2|霜|しも
+2|浄い|きよい
+2|升|ます
+2|蛇|へび
+2|且つ|かつ
+2|摩る|さする・する
+2|寡ない|すくない
+2|薦|こも
+2|惰る|おこたる
+2|塚|つか
+2|貢ぐ|みつぐ
+2|侮る|あなどる
+2|漸く|ようやく
+2|翁|おきな
+2|甚だ|はなはだ
+2|窮める|きわめる
+2|臭い|くさい
+2|暁|あかつき
+2|涯|はて
+2|藻|も
+2|購う|あがなう
+2|浦|うら
+2|懐ける|なつける
+2|猶|なお
+2|詔|みことのり
+2|宜しい|よろしい
+2|充てる|あてる
+2|抄く|すく
+2|渦|うず
+2|泥|どろ
+2|茎|くき
+2|謙る|へりくだる
+2|患う|わずらう
+2|謁える|まみえる
+2|酷い|むごい・ひどい
+2|懲りる|こりる
+2|寧ろ|むしろ
+2|懸かる|かかる
+2|懐|ふところ
+2|懐かしむ|なつかしむ
+2|痴れる|しれる
+2|畝|うね
+2|享ける|うける
+2|煩わす|わずらわす
+2|桟|かけはし
+2|肌|はだ
+2|津|つ
+2|堀|ほり
+2|遷る|うつる
+2|充ちる|みちる
+2|寛ぐ|くつろぐ
+2|柳|やなぎ
+2|裕か|ゆたか
+2|履む|ふむ
+2|践む|ふむ
+2|沸かす|わかす
+2|虞|おそれ
+2|逸れる|それる
+2|融る|とおる
+2|顕れる|あらわれる
+2|妊む|はらむ
+2|奔る|はしる
+2|逝く|ゆく・いく
+2|肯んずる|がえんずる
+2|悼む|いたむ
+2|扶ける|たすける
+2|悠か|はるか
+2|垣|かき
+2|嚇す|おどす
+2|漆|うるし
+2|疎い|うとい
+2|堕ちる|おちる
+2|剛い|つよい
+2|懐く|なつく・いだく
+2|麻|あさ
+2|窯|かま
+2|醜い|みにくい
+2|廃れる|すたれる
+2|棟|むね
+2|頒つ|わかつ
+2|靴|くつ
+2|渇く|かわく
+2|隅|すみ
+2|披く|ひらく
+2|眺める|ながめる
+2|叙べる|のべる
+2|迅い|はやい
+2|扉|とびら
+2|朴|ほお
+2|蚊|か
+2|懲らす|こらす
+2|拒む|こばむ
+2|忍ぶ|しのぶ
+2|肖る|あやかる・にる
+2|幣|ぬさ
+2|徹る|とおる
+2|挟まる|はさまる
+2|疎ら|まばら
+2|煩い|うるさい
+2|擬い|まがい
+2|逐う|おう
+2|羅|うすもの
+2|窮まる|きわまる
+2|疎む|うとむ
+2|嫌|いや
+2|遷す|うつす
+2|瓶|かめ
+2|唇|くちびる
+2|渓|たに
+2|愁い|うれい
+2|頻りに|しきりに
+2|竜|たつ
+2|謹む|つつしむ
+2|履く|はく
+2|繭|まゆ
+2|僕|しもべ
+2|循る|めぐる
+2|涼む|すずむ
+2|漬ける|つける
+2|甚だしい|はなはだしい
+2|融ける|とける
+2|妄りに|みだりに
+2|刃|は・やいば
+2|斎く|いつく
+2|陥れる|おとしいれる
+2|泰い|やすい
+2|懸ける|かける
+2|忍ばせる|しのばせる
+2|釣る|つる
+2|併し|しかし
+2|挿す|さす
+2|筒|つつ
+2|濯ぐ|すすぐ
+2|癒える|いえる
+2|唆す|そそのかす
+2|賜る|たまわる
+2|培う|つちかう
+2|鈴|すず
+2|涼しい|すずしい
+2|渋る|しぶる
+2|軟らか|やわらか
+2|猫|ねこ
+2|煩う|わずらう
+2|凸|でこ
+2|尚ぶ|たっとぶ
+2|剰|あまつさえ
+2|矯める|ためる
+2|宵|よい
+2|堪える|たえる・こらえる
+2|虜|とりこ
+2|呉れる|くれる
+2|糾す|ただす
+2|勅|みことのり
+2|累りに|しきりに
+2|逸らす|そらす
+2|媒|なかだち
+2|懐かしい|なつかしい
+2|軟らかい|やわらかい
+2|酬いる|むくいる
+2|斉しい|ひとしい
+2|憤る|いきどおる
+2|弦|つる
+2|遍く|あまねく
+2|臭う|におう
+2|諭す|さとす
+2|沸る|たぎる
+2|挟む|はさむ・さしはさむ
+2|醸す|かもす
+2|升る|のぼる
+2|渉る|わたる
+2|棚|たな
+2|凹む|へこむ・くぼむ
+2|偏る|かたよる
+2|坪|つぼ
+2|酢|す
+2|緒|お
+2|誓う|ちかう
+2|屯する|たむろする
+2|愁える|うれえる
+2|旋る|めぐる
+2|戻す|もどす
+2|罷める|やめる
+2|喪|も
+2|蛍|ほたる
+2|猿|さる
+2|尚|なお
+2|紡ぐ|つむぐ
+2|堪る|たまる
+2|厄|わざわい
+2|偏に|ひとえに
+2|耗る|へる
+2|唯|ただ
+2|殻|から
+2|襟|えり
+2|酌む|くむ
+2|逸る|はやる
+2|泡|あわ
+2|懲らしめる|こらしめる
+2|妃|きさき
+2|禍|わざわい
+2|肯く|うなずく
+2|附く|つく
+2|診る|みる
+2|罷る|まかる
+2|窃む|ぬすむ
+2|囚われる|とらわれる
+2|邸|やしき
+2|丙|ひのえ
+2|泥む|なずむ
+2|詐る|いつわる
+2|愉しい|たのしい
+2|閑|ひま
+2|嗣ぐ|つぐ
+2|薦める|すすめる
+2|撲る|なぐる
+2|磨く|みがく
+2|枠|わく
+2|嫌う|きらう
+2|恭しい|うやうやしい
+2|償う|つぐなう
+2|祥|さいわい
+2|杉|すぎ
+2|剰る|あまる
+2|稼ぐ|かせぐ
+2|淑やか|しとやか
+2|遮る|さえぎる
+</script>
+<script type="text/plain" id="data-2">
+0|領袖|りょうしゅう
+0|崖下|がけした
+0|菜箸|さいばし
+0|弥生|やよい
+0|袖口|そでぐち
+0|補塡|ほてん
+0|耳鼻咽喉科|じびいんこうか
+0|勃発|ぼっぱつ
+0|藤棚|ふじだな
+0|妖精|ようせい
+0|頭巾|ずきん
+0|急須|きゅうす
+0|地唄|じうた
+0|貪食|どんしょく
+0|詮索|せんさく
+0|毀損|きそん
+0|韓国|かんこく
+0|椅子|いす
+0|蜜蜂|みつばち
+0|捻挫|ねんざ
+0|戦慄|せんりつ
+0|斑紋|はんもん
+0|間隙|かんげき
+0|冥加|みょうが
+0|急勾配|きゅうこうばい
+0|象牙|ぞうげ
+0|爽秋|そうしゅう
+0|養蜂|ようほう
+0|頂戴|ちょうだい
+0|狙撃|そげき
+0|葛藤|かっとう
+0|蜂起|ほうき
+0|払拭|ふっしょく
+0|股間|こかん
+0|畏敬|いけい
+0|音沙汰|おとさた
+0|残骸|ざんがい
+0|灯籠|とうろう
+0|手拭い|てぬぐい
+0|僅差|きんさ
+0|亀甲|きっこう
+0|錦絵|にしきえ
+0|要諦|ようてい
+0|妖怪|ようかい
+0|梗概|こうがい
+0|眉目|びもく
+0|整頓|せいとん
+0|煎薬|せんやく
+0|嘲笑|ちょうしょう
+0|虎穴|こけつ
+0|俳諧師|はいかいし
+0|蔑視|べっし
+0|両脇|りょうわき
+0|頰張る|ほおばる
+0|頓着|とんちゃく
+0|上顎|じょうがく
+0|羞恥|しゅうち
+0|憧れの的|あこがれのまと
+0|血痕|けっこん
+0|南麓|なんろく
+0|隙間|すきま
+0|進捗|しんちょく
+0|踪跡|そうせき
+0|楷書体|かいしょたい
+0|芯線|しんせん
+0|翻弄|ほんろう
+0|車椅子|くるまいす
+0|鬱病|うつびょう
+0|汗腺|かんせん
+0|沙汰|さた
+0|旦那|だんな
+0|尻尾|しっぽ
+0|割り箸|わりばし
+0|将棋の駒|しょうぎのこま
+0|妬心|としん
+0|隠喩|いんゆ
+0|牙城|がじょう
+0|枕元|まくらもと
+0|匂い油|においあぶら
+0|爪先|つまさき
+0|脊椎|せきつい
+0|渋柿|しぶがき
+0|双瞳|そうどう
+0|喉元|のどもと
+0|美貌|びぼう
+0|畏怖|いふ
+0|恣意的|しいてき
+0|枕詞|まくらことば
+0|嗅神経|きゅうしんけい
+0|凄惨|せいさん
+0|下顎|かがく
+0|毀誉|きよ
+0|鉄柵|てっさく
+0|精緻|せいち
+0|脳梗塞|のうこうそく
+0|軽蔑|けいべつ
+0|沃土|よくど
+0|僅少|きんしょう
+0|千羽鶴|せんばづる
+0|近頃|ちかごろ
+0|真摯|しんし
+0|二桁|ふたけた
+0|匂い袋|においぶくろ
+0|参詣|さんけい
+0|含羞|がんしゅう
+0|若駒|わかごま
+0|双璧|そうへき
+0|錦秋|きんしゅう
+0|脊髄|せきずい
+0|喉頭|こうとう
+0|口蓋|こうがい
+0|歌舞伎役者|かぶきやくしゃ
+0|汎愛|はんあい
+0|橋桁|はしげた
+0|葛根湯|かっこんとう
+0|好餌|こうじ
+0|詮議|せんぎ
+0|涙腺|るいせん
+0|曽祖父|そうそふ
+0|勾配|こうばい
+0|拉致|らち
+0|愚弄|ぐろう
+0|謎解き|なぞとき
+0|宛名|あてな
+0|怨恨|えんこん
+0|物乞い|ものごい
+0|妖艶|ようえん
+0|諧調|かいちょう
+0|釜飯|かまめし
+0|俳諧|はいかい
+0|貪欲|どんよく
+0|狙い撃ち|ねらいうち
+0|頰骨|ほおぼね
+0|拳法|けんぽう
+0|畿内|きない
+0|脳腫瘍|のうしゅよう
+0|副腎|ふくじん
+0|語彙力|ごいりょく
+0|日韓|にっかん
+0|瓦解|がかい
+0|愛玩|あいがん
+0|失踪宣告|しっそうせんこく
+0|捕捉|ほそく
+0|嫉妬心|しっとしん
+0|冥利|みょうり
+0|嵐の前|あらしのまえ
+0|経営破綻|けいえいはたん
+0|遜色|そんしょく
+0|冶金|やきん
+0|堆積|たいせき
+0|腸捻転|ちょうねんてん
+0|堆積岩|たいせきがん
+0|稽古|けいこ
+0|死骸|しがい
+0|湧出|ゆうしゅつ
+0|瓦屋根|かわらやね
+0|哺乳類|ほにゅうるい
+0|出藍|しゅつらん
+0|苛政|かせい
+0|浮腫|ふしゅ
+0|覚醒剤|かくせいざい
+0|生爪|なまづめ
+0|人形浄瑠璃|にんぎょうじょうるり
+0|璧玉|へきぎょく
+0|山麓|さんろく
+0|遡及|そきゅう
+0|変貌|へんぼう
+0|肩肘|かたひじ
+0|憧憬|しょうけい
+0|辣腕|らつわん
+0|苛酷|かこく
+0|喝采|かっさい
+0|鎌倉|かまくら
+0|潰滅|かいめつ
+0|傲慢|ごうまん
+0|餌食|えじき
+0|長唄|ながうた
+0|謎掛け|なぞかけ
+0|膝小僧|ひざこぞう
+0|伴侶|はんりょ
+0|溺死|できし
+0|貼り紙|はりがみ
+0|虹の橋|にじのはし
+0|傷痕|きずあと
+0|鍵盤|けんばん
+0|瑠璃|るり
+0|造詣|ぞうけい
+0|籠城|ろうじょう
+0|淫欲|いんよく
+0|捻出|ねんしゅつ
+0|罵倒|ばとう
+0|葛湯|くずゆ
+0|便箋|びんせん
+0|長椅子|ながいす
+0|替え芯|かえしん
+0|暗闇|くらやみ
+0|賭博|とばく
+0|火蓋|ひぶた
+0|岳麓|がくろく
+0|脱臼|だっきゅう
+0|洞窟|どうくつ
+0|食膳|しょくぜん
+0|肘鉄砲|ひじでっぽう
+0|自嘲|じちょう
+0|爽涼|そうりょう
+0|熟柿|じゅくし
+0|瑠璃色|るりいろ
+0|石臼|いしうす
+0|僧侶|そうりょ
+0|不明瞭|ふめいりょう
+0|和睦|わぼく
+0|近畿|きんき
+0|痩身|そうしん
+0|瞳子|どうし
+0|虎視|こし
+0|嫉視|しっし
+0|諦観|ていかん
+0|語呂|ごろ
+0|遡行|そこう
+0|虫籠|むしかご
+0|挨拶|あいさつ
+0|唾液|だえき
+0|巧緻|こうち
+0|城柵|じょうさく
+0|傲岸|ごうがん
+0|辛辣|しんらつ
+0|諦念|ていねん
+0|親睦会|しんぼくかい
+0|羨望の的|せんぼうのまと
+0|錦旗|きんき
+0|鬱積|うっせき
+0|氾濫|はんらん
+0|羨望|せんぼう
+0|溺愛|できあい
+0|煎茶|せんちゃ
+0|脇役|わきやく
+0|謎めく|なぞめく
+0|肘掛け|ひじかけ
+0|放恣|ほうし
+0|玩味|がんみ
+0|猛虎|もうこ
+0|湧き水|わきみず
+0|内股|うちまた
+0|湧水|ゆうすい
+0|焼酎|しょうちゅう
+0|直喩|ちょくゆ
+0|蜜月|みつげつ
+0|天丼|てんどん
+0|鍋料理|なべりょうり
+0|推戴|すいたい
+0|萎縮|いしゅく
+0|日頃|ひごろ
+0|干し柿|ほしがき
+0|名宛人|なあてにん
+0|斑点|はんてん
+0|臆測|おくそく
+0|爽快|そうかい
+0|持ち駒|もちごま
+0|憂鬱|ゆううつ
+0|斬新|ざんしん
+0|乾麺|かんめん
+0|悪辣|あくらつ
+0|折り鶴|おりづる
+0|闇夜|やみよ
+0|心筋梗塞|しんきんこうそく
+0|充塡|じゅうてん
+0|陶冶|とうや
+0|右舷|うげん
+0|曽孫|そうそん
+0|捉え方|とらえかた
+0|岩窟|がんくつ
+0|旺盛|おうせい
+0|勾留|こうりゅう
+0|風呂|ふろ
+0|麺類|めんるい
+0|淫乱|いんらん
+0|痕跡|こんせき
+0|必須科目|ひっすかもく
+0|戴冠|たいかん
+0|肝腎|かんじん
+0|膝枕|ひざまくら
+0|閉塞|へいそく
+0|比喩|ひゆ
+0|痛罵|つうば
+0|城塞|じょうさい
+0|𠮟声|しっせい
+0|咽頭|いんとう
+0|謙遜|けんそん
+0|小唄|こうた
+0|顎関節|がくかんせつ
+0|楷書|かいしょ
+0|失踪|しっそう
+0|頭蓋骨|ずがいこつ
+0|絶滅危惧種|ぜつめつきぐしゅ
+0|茶釜|ちゃがま
+0|桁違い|けたちがい
+0|完璧|かんぺき
+0|形骸|けいがい
+0|嗅覚|きゅうかく
+0|鍋物|なべもの
+0|鍛冶|かじ
+0|股関節|こかんせつ
+0|汎用|はんよう
+0|断崖|だんがい
+0|隠蔽工作|いんぺいこうさく
+0|椎間板|ついかんばん
+0|芋焼酎|いもじょうちゅう
+0|雑巾|ぞうきん
+0|夕闇|ゆうやみ
+0|潰瘍|かいよう
+0|初詣|はつもうで
+0|呪術|じゅじゅつ
+0|製麺|せいめん
+0|訃報|ふほう
+0|苛烈|かれつ
+0|元旦|がんたん
+0|牛丼|ぎゅうどん
+0|着痩せ|きやせ
+0|藤色|ふじいろ
+0|唾棄|だき
+0|眉唾|まゆつば
+0|慄然|りつぜん
+0|挨拶状|あいさつじょう
+0|砂嵐|すなあらし
+0|剝製|はくせい
+0|把捉|はそく
+0|狙撃手|そげきしゅ
+0|一旦|いったん
+0|後釜|あとがま
+0|哺育|ほいく
+0|玩具|がんぐ
+0|山嵐|やまあらし
+0|要塞|ようさい
+0|賄賂|わいろ
+0|胃潰瘍|いかいよう
+0|明瞭|めいりょう
+0|呪縛|じゅばく
+0|裾野|すその
+0|不遜|ふそん
+0|畏縮|いしゅく
+0|蹴球|しゅうきゅう
+0|沃野|よくや
+0|虹色|にじいろ
+0|侮蔑|ぶべつ
+0|亀裂|きれつ
+0|未曽有|みぞう
+0|誰彼|だれかれ
+0|彙報|いほう
+0|巣窟|そうくつ
+0|脇腹|わきばら
+0|食餌|しょくじ
+0|宛先|あてさき
+0|訪韓|ほうかん
+0|弥生時代|やよいじだい
+0|愚昧|ぐまい
+0|親睦|しんぼく
+0|古刹|こさつ
+0|賭場|とば
+0|腰椎|ようつい
+0|危惧|きぐ
+0|冥福|めいふく
+0|語彙|ごい
+0|滑稽|こっけい
+0|御無沙汰|ごぶさた
+0|近畿地方|きんきちほう
+0|裾上げ|すそあげ
+0|風采|ふうさい
+0|三昧|さんまい
+0|鍵穴|かぎあな
+0|頓挫|とんざ
+0|采配|さいはい
+0|膝頭|ひざがしら
+0|惑溺|わくでき
+0|尻込み|しりごみ
+0|緻密|ちみつ
+0|進捗状況|しんちょくじょうきょう
+0|歌舞伎|かぶき
+0|𠮟責|しっせき
+0|罵声|ばせい
+0|𠮟正|しっせい
+0|鎌首|かまくび
+0|風呂敷|ふろしき
+0|火箸|ひばし
+0|清拭|せいしき
+0|土鍋|どなべ
+0|嫉妬|しっと
+0|所詮|しょせん
+0|咽頭炎|いんとうえん
+0|警醒|けいせい
+0|浄瑠璃|じょうるり
+0|鏡餅|かがみもち
+0|歯牙|しが
+0|呪文|じゅもん
+0|誰一人|だれひとり
+0|煎餅|せんべい
+0|斬殺|ざんさつ
+0|賭け事|かけごと
+0|堆肥|たいひ
+0|外戚|がいせき
+0|臼歯|きゅうし
+0|左舷|さげん
+0|餅屋|もちや
+0|親戚|しんせき
+0|握り拳|にぎりこぶし
+0|俺様|おれさま
+0|筋腫|きんしゅ
+0|一蹴|いっしゅう
+0|剝離|はくり
+0|眉間|みけん
+0|勃興|ぼっこう
+0|半袖|はんそで
+0|怨霊|おんりょう
+0|色艶|いろつや
+0|木柵|もくさく
+0|俺達|おれたち
+0|藍染め|あいぞめ
+0|蹴散らす|けちらす
+0|海亀|うみがめ
+0|山裾|やますそ
+0|氾濫原|はんらんげん
+0|広汎|こうはん
+0|那覇|なは
+0|前立腺|ぜんりつせん
+0|曖昧|あいまい
+0|瞳孔|どうこう
+0|脊柱|せきちゅう
+0|禁錮刑|きんこけい
+0|斬首|ざんしゅ
+0|腎臓|じんぞう
+0|装塡|そうてん
+0|刹那|せつな
+0|爪切り|つめきり
+0|付箋|ふせん
+0|怨念|おんねん
+0|蜂蜜|はちみつ
+0|合鍵|あいかぎ
+0|容貌|ようぼう
+0|鉛筆の芯|えんぴつのしん
+0|丼飯|どんぶりめし
+0|目尻|めじり
+0|恣意|しい
+0|処方箋|しょほうせん
+0|遮蔽|しゃへい
+0|串焼き|くしやき
+0|凄絶|せいぜつ
+0|藍色|あいいろ
+0|貼付|ちょうふ
+0|拉致事件|らちじけん
+0|布巾|ふきん
+0|伎楽|ぎがく
+0|空隙|くうげき
+0|舷側|げんそく
+0|必須|ひっす
+0|串刺し|くしざし
+0|禁錮|きんこ
+0|命乞い|いのちごい
+0|名刹|めいさつ
+0|配膳|はいぜん
+0|訃音|ふいん
+0|頰紅|ほおべに
+0|淫行|いんこう
+0|肥沃|ひよく
+0|覚醒|かくせい
+0|隠蔽|いんぺい
+0|紫斑|しはん
+0|臆病|おくびょう
+0|腫瘍|しゅよう
+0|剝奪|はくだつ
+0|傲然|ごうぜん
+0|雨乞い|あまごい
+0|遡上|そじょう
+0|焦眉|しょうび
+0|姻戚|いんせき
+0|瓦版|かわらばん
+0|草刈り鎌|くさかりがま
+0|竹串|たけぐし
+0|名誉毀損|めいよきそん
+0|咽喉|いんこう
+0|痩せ我慢|やせがまん
+0|鶴亀|つるかめ
+0|凄艶|せいえん
+0|挨拶回り|あいさつまわり
+0|羞恥心|しゅうちしん
+0|臆説|おくせつ
+0|切り貼り|きりばり
+0|拳銃|けんじゅう
+0|哺乳瓶|ほにゅうびん
+0|艶聞|えんぶん
+0|勃然|ぼつぜん
+0|年頃|としごろ
+0|嘲弄|ちょうろう
+0|膳立て|ぜんだて
+0|挫折|ざせつ
+0|表沙汰|おもてざた
+0|破綻|はたん
+1|苛政猛虎|かせいもうこ|むごい政治は、虎よりも恐ろしいということ
+1|籠鳥恋雲|ろうちょうれんうん|自由を奪われた者が、自由を恋しがること
+1|眉目秀麗|びもくしゅうれい|顔立ちが整って美しいこと。多く男性に用いる
+1|断崖絶壁|だんがいぜっぺき|切り立った険しいがけ。切羽詰まった状況のたとえ
+1|徒手空拳|としゅくうけん|手に何も持たないこと。頼るものが何もないこと
+1|毀誉褒貶|きよほうへん|ほめたりけなしたりする世間の評判
+1|抑揚頓挫|よくようとんざ|文章や声の調子に変化があること。また、途中で勢いがくじけること
+1|罵詈雑言|ばりぞうごん|口汚くののしる言葉
+1|妖怪変化|ようかいへんげ|人の理解を超えた化け物
+1|玩物喪志|がんぶつそうし|無用なものに夢中になり、大切な志を失うこと
+1|犬牙相制|けんがそうせい|国境が入り組み、互いに牽制し合うこと
+1|錦衣玉食|きんいぎょくしょく|ぜいたくな暮らしのこと
+1|荒唐無稽|こうとうむけい|言うことに根拠がなく、でたらめであること
+1|傲岸不遜|ごうがんふそん|おごり高ぶり、人を見下すさま
+1|怨憎会苦|おんぞうえく|憎んでいる者とも会わなければならない苦しみ
+1|鶏群一鶴|けいぐんいっかく|多くの凡人の中に、一人だけすぐれた人がいること
+1|怨親平等|おんしんびょうどう|敵も味方も区別せず、同じ慈しみの心で接すること
+1|簡単明瞭|かんたんめいりょう|わかりやすく、はっきりしていること
+1|土崩瓦解|どほうがかい|物事が根本から崩れ、手の施しようがないこと
+1|吟風弄月|ぎんぷうろうげつ|風や月など自然を愛し、詩歌を作って楽しむこと
+1|盲亀浮木|もうきふぼく|出会うことがきわめて難しいこと
+1|斬新奇抜|ざんしんきばつ|発想がこれまでになく新しく、人の意表を突くこと
+1|刹那主義|せつなしゅぎ|今この瞬間の楽しみだけを求める考え方
+1|堆金積玉|たいきんせきぎょく|金や宝玉を積み上げるほど、莫大な富を集めること
+1|一目瞭然|いちもくりょうぜん|ひと目見ただけで、はっきりわかること
+1|曖昧模糊|あいまいもこ|物事がはっきりせず、ぼんやりしているさま
+1|羊質虎皮|ようしつこひ|外見は立派だが、中身が伴わないこと
+1|自然淘汰|しぜんとうた|環境に適したものが生き残り、そうでないものは滅びること
+1|雄心勃勃|ゆうしんぼつぼつ|雄々しい勇気がふつふつとわき上がるさま
+1|後生可畏|こうせいかい|若者は努力しだいで大きく伸びるので、おそれ敬うべきだということ
+2|蔑む|さげすむ
+2|捗る|はかどる
+2|湧く|わく
+2|脇|わき
+2|柵|しがらみ・とりで
+2|賭ける|かける
+2|畏れる|おそれる
+2|俺|おれ
+2|慄れる|おそれる
+2|蔑ろ|ないがしろ
+2|痩せる|やせる
+2|氾る|ひろがる
+2|捉まえる|つかまえる
+2|麓|ふもと
+2|弄ぶ|もてあそぶ
+2|諧らぐ|やわらぐ
+2|呪い|まじない
+2|拭う|ぬぐう
+2|斬る|きる
+2|璧|たま
+2|錦|にしき
+2|籠|かご
+2|萎む|しぼむ
+2|狙う|ねらう
+2|捻る|ひねる・ねじる・よじる
+2|辣い|からい
+2|緻い|こまかい
+2|戚|みうち
+2|餌|えさ・え
+2|旺|さかん
+2|頓く|ぬかずく
+2|溺れる|おぼれる
+2|昧い|くらい
+2|睦まじい|むつまじい
+2|詣る|いたる
+2|妬む|ねたむ・そねむ
+2|妬く|やく
+2|拉ぐ|ひしぐ
+2|塞ぐ|ふさぐ
+2|諦める|あきらめる
+2|籠る|こもる
+2|腫れる|はれる
+2|顎|あご
+2|牙|きば
+2|須く|すべからく
+2|勾える|とらえる
+2|蜂|はち
+2|箸|はし
+2|柿|かき
+2|痕|あと
+2|弥|や・いよいよ
+2|畿|みやこ
+2|蔽う|おおう
+2|剝がす|はがす
+2|鬱ぐ|ふさぐ
+2|畏る|かしこまる
+2|剝げる|はげる
+2|鶴|つる
+2|毀つ|こぼつ
+2|弄る|いじる
+2|藍|あい
+2|弄れる|たわむれる
+2|枕|まくら
+2|咽|のど
+2|艶めかしい|なまめかしい
+2|哺む|はぐくむ
+2|椎|しい・つち
+2|舷|ふなばた
+2|葛|くず・つづら
+2|乞う|こう
+2|汰る|おごる
+2|闇|やみ
+2|闇い|くらい
+2|羞る|はじる
+2|勾がる|まがる
+2|詣でる|もうでる
+2|綻びる|ほころびる
+2|貼る|はる
+2|桁|けた
+2|肘|ひじ
+2|餅|もち
+2|喩える|たとえる
+2|唄|うた
+2|拭く|ふく
+2|錮ぐ|ふさぐ
+2|脊|せ
+2|籠める|こめる
+2|凄まじい|すさまじい
+2|爽やか|さわやか
+2|剝く|むく
+2|僅か|わずか
+2|沙|すな
+2|堆い|うずたかい
+2|畏い|かしこい
+2|羞かしい|はずかしい
+2|羨ましい|うらやましい
+2|妖しい|あやしい
+2|睦む|むつむ
+2|萎える|なえる
+2|瞭らか|あきらか
+2|凄い|すごい
+2|隙|すき・ひま
+2|煎る|いる
+2|膝|ひざ
+2|嘲る|あざける
+2|勃る|おこる
+2|妖めかしい|なまめかしい
+2|𠮟る|しかる
+2|采る|とる
+2|憬れる|あこがれる
+2|尻|しり
+2|汰げる|よなげる
+2|斑|まだら・ぶち
+2|亀|かめ
+2|瓦|かわら
+2|剝ぐ|はぐ
+2|瞳|ひとみ
+2|袖|そで
+2|苛|からい
+2|鎌|かま
+2|沃ぐ|そそぐ
+2|塞がる|ふさがる
+2|虎|とら
+2|伎|わざ
+2|采|いろどり
+2|遜る|へりくだる・ゆずる
+2|傲る|おごる・あなどる
+2|蓋し|けだし
+2|羨む|うらやむ
+2|塞|とりで
+2|侶|とも・ともがら
+2|淫ら|みだら
+2|勃|にわかに
+2|釜|かま
+2|慄く|おののく
+2|眉|まゆ
+2|潰れる|つぶれる
+2|挫ける|くじける
+2|駒|こま
+2|爪|つめ・つま
+2|宛|さながら・ずつ
+2|淫る|ふける
+2|骸|むくろ
+2|遡る|さかのぼる
+2|潰える|ついえる
+2|諧う|かなう
+2|捉える|とらえる
+2|崖|がけ
+2|嗅ぐ|かぐ
+2|諦らか|つまびらか
+2|怨む|うらむ
+2|鍵|かぎ
+2|艶やか|あでやか
+2|臼|うす
+2|罵る|ののしる
+2|萎れる|しおれる
+2|惧れる|おそれる
+2|汎い|ひろい
+2|頃|ころ
+2|挫く|くじく
+2|梗がる|ふさがる
+2|嫉む|そねむ・ねたむ
+2|貪る|むさぼる
+2|剝がれる|はがれる
+2|串く|つらぬく
+2|頰|ほお
+2|匂う|におう
+2|貌|かたち
+2|蹴る|ける
+2|腫らす|はらす
+2|呪う|のろう
+2|恣|ほしいまま
+2|冥い|くらい
+2|沃える|こえる
+2|詮ずる|せんずる
+2|冶る|いる
+2|誰|だれ
+2|鍋|なべ
+2|稽える|かんがえる
+2|苛む|さいなむ
+2|刹|てら
+2|嵐|あらし
+2|謎|なぞ
+2|藤|ふじ
+2|曽て|かつて
+2|醒める|さめる
+2|玩ぶ|もてあそぶ
+2|蓋|ふた
+2|踪|あと
+2|咽ぶ|むせぶ
+2|串|くし
+2|塡める|うずめる・はめる
+2|艶|つや
+2|頓に|とみに
+2|稽める|とどめる
+2|戴く|いただく
+2|窟|いわや
+2|瘍|かさ
+2|貼く|つく
+2|裾|すそ
+2|股|また・もも
+2|拳|こぶし
+2|毀る|やぶる・そしる
+2|蓋う|おおう
+2|賂う|まいなう
+2|丼|どんぶり・どん
+2|宛てる|あてる
+2|喉|のど
+2|憧れる|あこがれる
+2|潰す|つぶす
+2|苛つ|いらだつ
+2|唾|つば
+2|虹|にじ
+2|痩ける|こける
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const all = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+/* ---------- 漢字 ---------- */
+const KINDS = ["熟語","四字熟語","訓読み"];
+const LEVELS = { "3":"3級", "p2":"準2級", "2":"2級" };
+const ROOMS = { "3":"茶の間", "p2":"茶室", "2":"座敷" };
+const ORDER = ["3","p2","2"];
+const CHUNK = 50;
+const WORDS = {};
+ORDER.forEach(lv => {
+  const no = [0,0,0];
+  WORDS[lv] = $("data-" + lv).textContent.trim().split(/\r?\n/).map(line => {
+    const a = line.split("|"), k = +a[0];
+    return { k, w:a[1], r:a[2].split("・"), m:a[3] || "", id:a[1], no:++no[k] };
+  });
+});
+const yomi = w => w.r.join("・");
+const yomiHTML = w => w.r.map((r, i) => "<bdi>" + r + (i < w.r.length - 1 ? "・" : "") + "</bdi>").join("<wbr>"); // 読みの途中で行を変えない
+
+/* ---------- 保存 ---------- */
+const SET_KEY = "kanjiflash-settings-v1", REC_KEY = "kanjiflash-record-v1";
+const DEFAULTS = { mode:"flash", kind:"all", chunk:-1, count:"10", ansSec:"3", nextSec:"2", limit:"0", voice:"on", sound:"on" };
+const SEC = ["1","2","3","4","5"];
+const ALLOWED = { mode:["flash","quiz"], kind:["all","0","1","2"], count:["10","20","30","50"], ansSec:SEC, nextSec:SEC, limit:["0","5","10"], voice:["on","off"], sound:["on","off"] };
+function load(key){ try{ const o = JSON.parse(localStorage.getItem(key)); return o && typeof o === "object" ? o : {}; }catch(e){ return {}; } }
+function save(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+const set = Object.assign({}, DEFAULTS);
+(() => {
+  const o = load(SET_KEY);
+  Object.keys(ALLOWED).forEach(k => { if(ALLOWED[k].includes(o[k])) set[k] = o[k]; });
+  if(Number.isInteger(o.chunk) && o.chunk >= -1) set.chunk = o.chunk;
+})();
+// 記録：1語 = [続けて正解した回数(0〜2), にがて(0/1), 覚えた(0/1)]
+let rec = {};
+function loadRec(){
+  const o = load(REC_KEY);
+  rec = {};
+  ORDER.forEach(lv => { rec[lv] = o[lv] && typeof o[lv] === "object" ? o[lv] : {}; });
+}
+loadRec();
+const getRec = (lv, w) => Array.isArray(rec[lv][w.id]) ? rec[lv][w.id] : [0,0,0];
+function putRec(lv, w, r){ rec[lv][w.id] = r; save(REC_KEY, rec); }
+function recordAnswer(lv, w, ok){
+  const r = getRec(lv, w).slice();
+  if(ok){ r[0] = Math.min(2, r[0] + 1); if(r[0] === 2){ r[1] = 0; r[2] = 1; } }
+  else { r[0] = 0; r[1] = 1; }
+  putRec(lv, w, r);
+}
+const nigateList = lv => WORDS[lv].filter(w => getRec(lv, w)[1]);
+const learned = lv => WORDS[lv].filter(w => getRec(lv, w)[2]).length;
+
+/* ---------- 部屋の育ち方 ---------- */
+const GIFTS = {
+  "3":["ちゃぶ台","座布団","急須と湯のみ","みかん","猫","茶だんす","だるま","風鈴","けん玉","柱時計"],
+  "p2":["茶釜","茶わん","茶せん","和菓子","生け花","水指","行灯","和傘","琴","お茶の先生"],
+  "2":["掛け軸","つぼ","びょうぶ","庭の松","盆栽","鼓","石灯籠","かぶと","鶴","富士山"]
+};
+const steps = lv => [10,30,60,100,150,220,300,400,550,WORDS[lv].length];
+const stageOf = (lv, n) => steps(lv).filter(s => n >= s).length;
+function nextText(lv, n){
+  const s = stageOf(lv, n);
+  return s >= 10 ? "ぜんぶ覚えた！" : "あと" + (steps(lv)[s] - n) + "語で" + GIFTS[lv][s];
+}
+
+/* ---------- 和室の絵（すべてこのアプリのために描いたもの） ---------- */
+const seasonOf = m => m >= 3 && m <= 5 ? "spring" : m >= 6 && m <= 8 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter";
+const dots = (list, f) => list.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`).join("");
+const CROWN = [[104,52,12],[118,42,14],[134,40,13],[148,47,11],[126,54,13],[142,57,9],[110,62,8]];
+const BITS = [[100,84],[122,78],[143,86],[160,70],[178,88],[196,66],[213,82],[168,100],[134,108],[205,110],[116,112],[186,113]];
+const GARDEN = {
+  spring:{ sky:"#cfeaf6", ground:"#9cc56c", a:"#f7b3c8", b:"#fbd3df", bit:"#f49bb7" },
+  summer:{ sky:"#a9dcf5", ground:"#6fae4e", a:"#4d9a45", b:"#79bd5b", bit:"" },
+  autumn:{ sky:"#f7e3bd", ground:"#c2a55b", a:"#cf4524", b:"#ea7f2e", bit:"#d9542b" },
+  winter:{ sky:"#c3d2de", ground:"#f6fafc", a:"#ffffff", b:"#e6eef4", bit:"#ffffff" }
+};
+function garden(season, back, front){
+  const g = GARDEN[season];
+  let s = `<rect x="88" y="14" width="144" height="112" fill="${g.sky}"/>`;
+  if(season === "summer") s += `<g fill="#fff"><ellipse cx="190" cy="36" rx="20" ry="7"/><ellipse cx="202" cy="30" rx="12" ry="8"/></g>`;
+  s += back + `<path d="M88 98Q124 88 160 95T232 92V126H88Z" fill="${g.ground}"/><path d="M150 126Q152 112 176 110T232 104V126Z" fill="${season === "winter" ? "#dfe9f0" : "#dcd6c4"}"/>`;
+  s += `<path d="M118 108Q122 82 126 70L112 56M126 72Q132 60 144 50M125 78L108 68" stroke="#6b4a32" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  s += season === "winter" ? `<path d="M106 53L113 57M108 65L118 71M130 60Q136 54 144 47" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>` : dots(CROWN, g.a) + dots(CROWN.map(([x, y, r]) => [x - 2, y - 3, r * .55]), g.b);
+  s += front;
+  if(g.bit) s += BITS.map(([x, y], i) => season === "winter" ? `<circle cx="${x}" cy="${y - 24 + i % 3 * 8}" r="1.9" fill="#fff"/>` : `<ellipse cx="${x}" cy="${y}" rx="2.7" ry="1.6" fill="${g.bit}" transform="rotate(${i * 37} ${x} ${y})"/>`).join("");
+  return s;
+}
+const lattice = x => `<rect x="${x}" y="14" width="26" height="110" fill="#fffaf0"/><path d="M${x + 13} 14V124M${x} 36H${x + 26}M${x} 58H${x + 26}M${x} 80H${x + 26}M${x} 102H${x + 26}" stroke="#a97c4c" stroke-width="1.6"/><rect x="${x + 1}" y="15" width="24" height="108" fill="none" stroke="#8a5c31" stroke-width="3"/>`;
+const ITEMS = {
+  "3":[
+    // ちゃぶ台
+    `<path d="M126 164L122 184M194 164L198 184" stroke="#5f3517" stroke-width="6" stroke-linecap="round"/><ellipse cx="160" cy="165" rx="50" ry="13" fill="#5f3517"/><ellipse cx="160" cy="161" rx="50" ry="13" fill="#9a5c2c"/><ellipse cx="160" cy="160" rx="42" ry="9.5" fill="#ab6a35"/>`,
+    // 座布団
+    `<path d="M62 170Q84 162 106 170Q111 178 106 186Q84 192 62 186Q57 178 62 170Z" fill="#6a4a94"/><circle cx="84" cy="177" r="2.4" fill="#e9c94f"/><path d="M216 170Q238 162 260 170Q265 178 260 186Q238 192 216 186Q211 178 216 170Z" fill="#b93b34"/><circle cx="238" cy="177" r="2.4" fill="#e9c94f"/>`,
+    // 急須と湯のみ
+    `<path d="M126 150L116 146" stroke="#8c3b22" stroke-width="4" stroke-linecap="round"/><ellipse cx="135" cy="152" rx="11" ry="8.5" fill="#a8482a"/><ellipse cx="135" cy="144.5" rx="6" ry="2" fill="#7e3019"/><circle cx="135" cy="142" r="2" fill="#7e3019"/><path d="M145 149L152 144" stroke="#a8482a" stroke-width="4" stroke-linecap="round"/><path d="M155 151H167L165.500 163H156.500Z" fill="#5f8f86"/><ellipse cx="161" cy="151" rx="6" ry="2" fill="#a9c66b"/>`,
+    // みかん
+    `<circle cx="180" cy="151" r="6" fill="#f28b1c"/><circle cx="191" cy="151" r="6" fill="#ef7f12"/><circle cx="185.500" cy="143" r="6" fill="#f79a2e"/><path d="M185 138q3-3 6-1q-2 3-6 1Z" fill="#3f8a3c"/><path d="M171 153H200Q197 163 185.500 163T171 153Z" fill="#6f4120"/>`,
+    // 猫
+    `<path d="M250 172Q264 168 260 154" stroke="#e79a45" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M224 178Q222 152 238 150Q254 152 252 178Z" fill="#fff"/><path d="M242 151Q255 156 252 178H244Q250 164 242 151Z" fill="#e79a45"/><path d="M227 146L226 132L234 138H242L250 132L249 146Z" fill="#fff"/><path d="M242 138L250 132L249 146Z" fill="#e79a45"/><path d="M227 142L226 132L234 138Z" fill="#594030"/><ellipse cx="238" cy="146" rx="12" ry="9.500" fill="#fff"/><path d="M233 145q1.500-2 3 0M241 145q1.500-2 3 0" stroke="#33261a" stroke-width="1.400" fill="none"/><path d="M237 148.500h3l-1.500 1.600Z" fill="#e27a7a"/><path d="M228 148L221 147M228 150L222 152M249 148L256 147M249 150L255 152" stroke="#8b7d6a" stroke-width=".8"/><path d="M230 155Q238 159 246 155" stroke="#c0392b" stroke-width="2.600" fill="none"/><circle cx="238" cy="158.500" r="2.200" fill="#f0c33c"/>`,
+    // 茶だんす
+    `<rect x="6" y="82" width="54" height="56" fill="#6b3f1e"/><rect x="9" y="86" width="23" height="24" fill="#d9b98a"/><rect x="34" y="86" width="23" height="24" fill="#d9b98a"/><path d="M20 86V110M9 98H32M45 86V110M34 98H57" stroke="#6b3f1e" stroke-width="1.400"/><rect x="9" y="113" width="48" height="9" fill="#915a2d"/><rect x="9" y="125" width="48" height="9" fill="#915a2d"/><path d="M29 117.500H37M29 129.500H37" stroke="#2c1a0c" stroke-width="2"/>`,
+    // だるま
+    `<path d="M33 54C48 54 51 82 42 82H24C15 82 18 54 33 54Z" fill="#cf2e22"/><ellipse cx="33" cy="66" rx="10" ry="7.500" fill="#fbe9cf"/><circle cx="29" cy="66" r="2.600" fill="#fff" stroke="#222"/><circle cx="37" cy="66" r="2.600" fill="#fff" stroke="#222"/><circle cx="29" cy="66" r="1.200" fill="#222"/><path d="M25 61q4-3 7 0M34 61q4-3 7 0M30 71q3 2 6 0" stroke="#222" stroke-width="1.600" fill="none"/><path d="M27 78q6-3 12 0" stroke="#f0c33c" stroke-width="1.800" fill="none"/>`,
+    // 風鈴
+    `<path d="M198 14V24M198 36V44" stroke="#51606b" stroke-width="1"/><path d="M188 36Q187 24 198 23Q209 24 208 36Z" fill="#e4f6fb" stroke="#5ba3c4" stroke-width="1.300"/><circle cx="194" cy="31" r="2" fill="#e2503f"/><circle cx="202" cy="32" r="2" fill="#e2503f"/><rect x="194" y="44" width="8" height="19" fill="#fff" stroke="#5ba3c4" stroke-width=".8"/><path d="M198 47V59" stroke="#3b7ea1" stroke-width="1.600"/>`,
+    // けん玉
+    `<g transform="rotate(18 30 172)"><path d="M30 152V192" stroke="#c78a4a" stroke-width="4.500" stroke-linecap="round"/><path d="M20 160H40L38 168H22Z" fill="#c78a4a"/><path d="M20 160q-2 4 2 8M40 160q2 4-2 8" stroke="#9a6430" stroke-width="2" fill="none"/></g><path d="M34 166Q50 168 48 181" stroke="#fff" stroke-width="1.200" fill="none"/><circle cx="48" cy="187" r="7" fill="#d8352a"/><circle cx="46" cy="185" r="1.600" fill="#4f120d"/>`,
+    // 柱時計
+    `<path d="M270 30L289 20L308 30V84L289 92L270 84Z" fill="#6b3f1e"/><circle cx="289" cy="43" r="13" fill="#fffaf0" stroke="#d5a94a" stroke-width="2"/><path d="M289 43V34M289 43L295 46" stroke="#222" stroke-width="1.800" stroke-linecap="round"/><path d="M289 32.500v1.500M299.500 43h-1.500M289 53.500v-1.500M278.500 43h1.500" stroke="#222"/><rect x="278" y="60" width="22" height="22" fill="#2f1b0c"/><path d="M289 60L292 73" stroke="#d5a94a" stroke-width="1.500"/><circle cx="292.500" cy="75" r="4" fill="#e8bf5a"/>`
+  ],
+  "p2":[
+    // 茶釜
+    `<path d="M90 158H134L130 176H94Z" fill="#7d3a26"/><rect x="104" y="163" width="16" height="7" rx="3" fill="#2b1711"/><path d="M106 167q3-5 5 0q3-6 6 0Z" fill="#ff8a2a"/><ellipse cx="112" cy="149" rx="20" ry="13" fill="#2f2f33"/><rect x="90" y="148" width="44" height="3.500" fill="#46464c"/><ellipse cx="112" cy="137.500" rx="9" ry="3" fill="#46464c"/><circle cx="112" cy="134" r="2.200" fill="#8d8d95"/><path d="M106 128q-4-5 0-9t0-9M116 127q-4-5 0-9t0-9" stroke="#fff" stroke-width="2" fill="none" opacity=".75" stroke-linecap="round"/>`,
+    // 茶わん
+    `<path d="M144 172H174Q173 189 164 189H154Q145 189 144 172Z" fill="#3b2b26"/><path d="M144 172H174L173 179Q166 184 160 178T145 180Z" fill="#8d5a3c"/><ellipse cx="159" cy="172" rx="15" ry="4.500" fill="#54402f"/><ellipse cx="159" cy="172.500" rx="12" ry="3.200" fill="#7fae3b"/>`,
+    // 茶せん
+    `<path d="M183 170L180 184Q187 189 194 184L191 170Z" fill="#ecd59b"/><path d="M185 171L183 185M187 171V187M189 171L191 185" stroke="#bd9a52" stroke-width="1"/><rect x="183" y="159" width="8" height="12" rx="1.500" fill="#d8b76c"/><path d="M182 171H192" stroke="#3a2a1a" stroke-width="1.800"/>`,
+    // 和菓子
+    `<ellipse cx="222" cy="187" rx="22" ry="5.500" fill="#2a1a16"/><ellipse cx="222" cy="185" rx="22" ry="5.500" fill="#a8261c"/><path d="M208 186L236 175" stroke="#d8b76c" stroke-width="2"/><circle cx="214" cy="181" r="5.500" fill="#f6a8bd"/><circle cx="222" cy="178.500" r="5.500" fill="#fffaf0"/><circle cx="230" cy="176" r="5.500" fill="#9cc56c"/>`,
+    // 生け花
+    `<rect x="8" y="124" width="50" height="7" fill="#5f3517"/><path d="M33 104Q30 78 16 64M33 104Q36 72 48 52M33 104Q42 90 54 86" stroke="#5a7a3a" stroke-width="2.400" fill="none"/><g fill="#e2503f"><circle cx="48" cy="52" r="6"/><circle cx="42" cy="62" r="4.500"/></g><circle cx="48" cy="52" r="2.200" fill="#f8d45c"/><circle cx="16" cy="64" r="5.500" fill="#fff"/><circle cx="16" cy="64" r="2" fill="#f0c33c"/><path d="M54 86q8-6 10 0q-5 5-10 0ZM24 78q-10-2-11 5q7 2 11-5Z" fill="#6f9a45"/><path d="M25 102H41L45 114Q42 124 33 124T21 114Z" fill="#476f8c"/><path d="M22 112Q33 117 44 112" stroke="#a9cbdc" stroke-width="1.800" fill="none"/>`,
+    // 水指
+    `<path d="M140 141H164L167 158Q163 164 152 164T137 158Z" fill="#fff"/><path d="M139 149Q152 154 165 149M138 156Q152 161 166 156" stroke="#3767a0" stroke-width="2.200" fill="none"/><ellipse cx="152" cy="141" rx="12.500" ry="3.500" fill="#20140e"/><circle cx="152" cy="137.500" r="2.400" fill="#20140e"/>`,
+    // 行灯
+    `<ellipse cx="288" cy="122" rx="26" ry="32" fill="#ffe9a8" opacity=".5"/><rect x="274" y="98" width="28" height="46" fill="#fff3c9"/><path d="M288 98V144M274 113H302M274 129H302" stroke="#5f3517" stroke-width="1.500"/><rect x="273" y="97" width="30" height="48" fill="none" stroke="#5f3517" stroke-width="3"/><path d="M276 145V152M300 145V152" stroke="#5f3517" stroke-width="3.500"/>`,
+    // 和傘
+    `<path d="M42 166L64 194" stroke="#5f3517" stroke-width="3.500" stroke-linecap="round"/><circle cx="38" cy="165" r="25" fill="#c5332a"/><circle cx="38" cy="165" r="17" fill="none" stroke="#fffaf0" stroke-width="5"/><path d="M38 140V190M13 165H63M20.300 147.300L55.700 182.700M55.700 147.300L20.300 182.700" stroke="#7f1d10" stroke-width="1"/><circle cx="38" cy="165" r="3.200" fill="#2a1a16"/>`,
+    // 琴
+    `<g transform="rotate(-10 276 178)"><path d="M246 171H310Q316 177 310 184H246Q241 177 246 171Z" fill="#a9682f"/><path d="M246 184H310V188H246Z" fill="#6b3f1e"/><path d="M248 174H308M248 177.500H308M248 181H308" stroke="#fff3d0" stroke-width=".9"/><path d="M262 172l3-4 3 4M276 175l3-4 3 4M290 178l3-4 3 4" fill="#fffaf0" stroke="#fffaf0"/></g>`,
+    // お茶の先生
+    `<path d="M192 170Q194 138 212 136Q230 138 232 170Q212 177 192 170Z" fill="#58739c"/><path d="M205 137L212 150L219 137" fill="#fff" stroke="#dfe6ee" stroke-width="2"/><rect x="198" y="151" width="28" height="9" fill="#d8a93e"/><path d="M197 146Q192 160 208 164M227 146Q232 160 216 164" stroke="#46608a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="212" cy="164" r="4" fill="#f6cfae"/><circle cx="212" cy="125" r="10.500" fill="#f6cfae"/><path d="M201 126Q200 112 212 112T223 126Q220 118 212 118T201 126Z" fill="#33261a"/><circle cx="212" cy="109.500" r="5" fill="#33261a"/><path d="M207 126q1.500-1.800 3 0M214 126q1.500-1.800 3 0M210 130.500q2 1.600 4 0" stroke="#33261a" stroke-width="1.200" fill="none"/>`
+  ],
+  "2":[
+    // 掛け軸
+    `<path d="M33 14V20" stroke="#333"/><rect x="14" y="20" width="38" height="70" fill="#6d7f55"/><rect x="19" y="30" width="28" height="48" fill="#fffaf0"/><circle cx="39" cy="40" r="4.500" fill="#d8352a"/><path d="M19 66L29 48L36 58L41 52L47 62V70H19Z" fill="#5d6a75"/><path d="M19 70Q26 66 33 70T47 70" stroke="#5d6a75" fill="none"/><rect x="11" y="18" width="44" height="4" rx="2" fill="#4f3118"/><rect x="11" y="88" width="44" height="5" rx="2.500" fill="#4f3118"/>`,
+    // つぼ
+    `<path d="M27 98H39V102Q50 106 48 116Q46 126 40 127H26Q20 126 18 116Q16 106 27 102Z" fill="#2f6a86"/><path d="M19 113Q33 120 47 113" stroke="#e8d7a0" stroke-width="2.500" fill="none"/><ellipse cx="33" cy="98" rx="6.500" ry="2" fill="#173c4e"/>`,
+    // びょうぶ
+    `<path d="M238 82L257 76V140L238 146ZM276 82L257 76V140L276 146ZM276 82L295 76V140L276 146ZM314 82L295 76V140L314 146Z" fill="#e3b94c" stroke="#5f3517" stroke-width="2"/><path d="M257 76L276 82V146L257 140ZM295 76L314 82V146L295 140Z" fill="#c99a30" opacity=".55"/><path d="M240 130Q262 112 282 124T312 116" stroke="#2f6a86" stroke-width="5" fill="none"/><g fill="#2f6d3a"><ellipse cx="256" cy="98" rx="12" ry="5"/><ellipse cx="272" cy="106" rx="12" ry="5"/></g><path d="M262 120Q266 108 260 98" stroke="#5f3517" stroke-width="3" fill="none"/><circle cx="298" cy="94" r="6" fill="#c5332a"/>`,
+    // 庭の松
+    `<path d="M212 110Q206 92 214 78T206 48" stroke="#6b4a32" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#2f6d3a"><ellipse cx="204" cy="46" rx="16" ry="7"/><ellipse cx="219" cy="62" rx="15" ry="7"/><ellipse cx="197" cy="72" rx="14" ry="6"/><ellipse cx="219" cy="86" rx="12" ry="5"/></g><g fill="#58964e"><ellipse cx="202" cy="43" rx="10" ry="3"/><ellipse cx="217" cy="59" rx="9" ry="3"/><ellipse cx="195" cy="69.500" rx="8" ry="2.500"/></g>`,
+    // 盆栽
+    `<path d="M62 178V190M98 178V190" stroke="#4f3118" stroke-width="4"/><rect x="56" y="174" width="48" height="6" rx="2" fill="#6b3f1e"/><path d="M80 164Q92 152 78 146T86 130" stroke="#6b4a32" stroke-width="4.500" fill="none" stroke-linecap="round"/><g fill="#3d7a3c"><ellipse cx="86" cy="129" rx="14" ry="7"/><ellipse cx="69" cy="143" rx="12" ry="6"/><ellipse cx="95" cy="149" rx="11" ry="5"/></g><path d="M63 163H97L93 174H67Z" fill="#3f6c8f"/>`,
+    // 鼓
+    `<path d="M118 172L134 179L118 188ZM150 172L134 179L150 188Z" fill="#20140e"/><ellipse cx="117" cy="180" rx="5" ry="12" fill="#fff3d0" stroke="#c5332a" stroke-width="2"/><ellipse cx="151" cy="180" rx="5" ry="12" fill="#fff3d0" stroke="#c5332a" stroke-width="2"/><path d="M119 169L149 191M119 191L149 169M119 180H149" stroke="#e2662a" stroke-width="1.800"/>`,
+    // 石灯籠
+    `<g fill="#8b8f8c"><path d="M164 76L177 66L190 76Z"/><rect x="169" y="76" width="16" height="12"/><rect x="166" y="88" width="22" height="4"/><rect x="173" y="92" width="8" height="16"/><rect x="167" y="107" width="20" height="5"/><circle cx="177" cy="64" r="2.800"/></g><rect x="173" y="78" width="8" height="8" fill="#ffd76a"/>`,
+    // かぶと
+    `<rect x="164" y="172" width="50" height="16" rx="2" fill="#4f3118"/><path d="M168 172Q166 150 189 148Q212 150 210 172L218 170L212 160M168 172L160 170L166 160" fill="#26364d"/><path d="M172 164H206L212 174H166Z" fill="#3b5170"/><path d="M168 170H210M170 166H208" stroke="#c5332a" stroke-width="1.500"/><path d="M185 156Q172 146 174 130Q180 142 189 148Q198 142 204 130Q206 146 193 156Z" fill="#e8bf3f"/><circle cx="189" cy="154" r="4.500" fill="#c5332a"/><path d="M189 148V172" stroke="#e8bf3f" stroke-width="1.200"/>`,
+    // 鶴
+    `<path d="M148 104V118M153 104V118" stroke="#444" stroke-width="1.300"/><path d="M138 96Q148 86 160 96Q156 106 146 105Q140 104 134 107Z" fill="#fff"/><path d="M134 107Q139 98 146 100L143 106Z" fill="#26262b"/><path d="M157 95Q164 88 159 80Q157 74 162 72" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M159 82Q157 75 162 72" stroke="#26262b" stroke-width="2" fill="none"/><circle cx="162.500" cy="71.500" r="2.700" fill="#fff"/><circle cx="162.500" cy="69.700" r="1.700" fill="#d8352a"/><path d="M165 72L171 73.500" stroke="#8a7a3a" stroke-width="1.600"/>`,
+    // 富士山
+    `<path d="M96 97Q146 74 158 38H178Q190 74 232 95V100H96Z" fill="#6f8fb5"/><path d="M158 38H178Q181 50 187 60L179 55L173 63L167 55L160 62L156 55L149 60Q155 50 158 38Z" fill="#fff"/>`
+  ]
+};
+const WALLS = { "3":"#ead9ad", "p2":"#c9ba8c", "2":"#efe3c2" };
+// 描く順番（奥から手前へ）
+const LAYER = { "3":{ back:[], front:[], room:[7,9,5,6,1,0,2,3,4,8] }, "p2":{ back:[], front:[], room:[4,6,0,5,9,7,8,1,2,3] }, "2":{ back:[9], front:[3,6,8], room:[0,1,2,7,4,5] } };
+function roomSVG(lv, stage, from, season){
+  const g = i => i < stage ? `<g${from !== undefined && i >= from ? ' class="new"' : ""}>${ITEMS[lv][i]}</g>` : "";
+  const L = LAYER[lv], put = a => a.map(g).join("");
+  return `<svg viewBox="0 0 320 200" aria-hidden="true"><rect width="320" height="200" fill="${WALLS[lv]}"/>`
+    + garden(season || seasonOf(new Date().getMonth() + 1), put(L.back), put(L.front))
+    + lattice(64) + lattice(230)
+    + `<rect width="320" height="13" fill="#7a4f2a"/><path d="M0 12.500H320" stroke="#4f3118" stroke-width="2"/><rect x="0" y="0" width="6" height="128" fill="#7a4f2a"/><rect x="314" y="0" width="6" height="128" fill="#7a4f2a"/>`
+    + `<rect y="126" width="320" height="74" fill="#bfc77c"/><path d="M0 134H320M0 142H320M0 150H320M0 166H320M0 174H320M0 182H320M0 190H320" stroke="#a9b264" stroke-width="1"/><path d="M0 158H320M108 126L84 200M212 126L236 200" stroke="#3f5d33" stroke-width="4.500"/><rect y="123" width="320" height="6" fill="#8a5c31"/>`
+    + (lv === "2" ? `<path d="M6 127H60V134H6Z" fill="#5f3517"/>` : "")
+    + put(L.room) + `</svg>`;
+}
+
+/* ---------- 問題えらび ---------- */
+function shuffle(a){ a = a.slice(); for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const ofKind = (lv, k) => WORDS[lv].filter(w => k === "all" || w.k === +k);
+function poolOf(lv, s){
+  const ws = ofKind(lv, s.kind);
+  return s.kind === "all" || s.chunk < 0 ? ws : ws.slice(s.chunk * CHUNK, (s.chunk + 1) * CHUNK);
+}
+// 4択：半分くらいを「あと1回」と「にがて」から、残りを新しい語から。足りなければほかで補う
+function pickQuiz(lv, pool, count){
+  const near = [], fresh = [], rest = [];
+  shuffle(pool).forEach(w => { const r = getRec(lv, w); (r[1] || r[0] === 1 ? near : r[2] ? rest : fresh).push(w); });
+  const n = Math.min(count, pool.length), out = near.splice(0, Math.floor(n / 2));
+  [fresh, near, rest].forEach(a => { while(out.length < n && a.length) out.push(a.pop()); });
+  return shuffle(out);
+}
+
+/* ---------- 4択の選択肢（よく似た読みを作る。別の正しい読みは入れない） ---------- */
+// 音読みのまとまり
+const ON = new Set(("あ あい あく あつ あん い いき いく いち いつ いん う うつ うん え えい えき えつ えん お おう おく おつ おん か かい かく かつ かん が がい がく がつ がん き きく きち きつ きゃ きゃく きゅう きょ きょう きょく きん ぎ ぎゃく ぎゅう ぎょ ぎょう ぎょく ぎん く くう くつ くん ぐ ぐう ぐん け けい けき けつ けん げ げい げき げつ げん こ こう こく こつ こん ご ごう ごく ごん "
+ + "さ さい さく さつ さん ざ ざい ざつ ざん し しき しち しつ しゃ しゃく しゅ しゅう しゅく しゅつ しゅん しょ しょう しょく しん じ じき じく じつ じゃ じゃく じゅ じゅう じゅく じゅつ じゅん じょ じょう じょく じん す すい すう ず ずい せ せい せき せつ せん ぜ ぜい ぜつ ぜん そ そう そく そつ そん ぞ ぞう ぞく ぞん た たい たく たつ たん だ だい だく だつ だん ち ちく ちつ ちゃ ちゃく ちゅう ちょ ちょう ちょく ちん つ つい つう てい てき てつ てん で でい でき でん と とう とく とつ とん ど どう どく どん "
+ + "な ない なつ なん に にく にち にゅう にょ にょう にん ね ねい ねつ ねん のう は はい はく はち はつ はん ば ばい ばく ばつ ばん ひ ひつ ひゃく ひょう ひん び びゃく びょう びん ふ ふう ふく ふつ ふん ぶ ぶつ ぶん へい へき へん べい べつ べん ほ ほう ほく ほつ ほん ぼ ぼう ぼく ぼつ ぼん ま まい まつ まん み みつ みゃく みょう みん む めい めつ めん も もう もく もん や やく ゆ ゆい ゆう よ よう よく ら らい らく らつ らん り りき りつ りゃく りゅう りょ りょう りょく りん る るい れい れき れつ れん ろ ろう ろく ろん わ わい わく わん").split(" "));
+// よく使う漢字の、もう1つの音読み（まちがいの選択肢に使わない）
+const ALSO = {};
+"人じん,にん 大だい,たい 日にち,じつ 重じゅう,ちょう 作さく,さ 行こう,ぎょう 生せい,しょう 下か,げ 間かん,けん 気き,け 物ぶつ,もつ 名めい,みょう 明めい,みょう 平へい,びょう 男だん,なん 女じょ,にょ 直ちょく,じき 定てい,じょう 文ぶん,もん 代だい,たい 地ち,じ 神しん,じん 図ず,と 言げん,ごん 木もく,ぼく 色しき,しょく 力りょく,りき 石せき,しゃく,こく 食しょく,じき 土ど,と 分ぶん,ふん,ぶ 無む,ぶ 不ふ,ぶ 発はつ,ほつ 白はく,びゃく 楽がく,らく 興きょう,こう 治じ,ち 強きょう,ごう 画が,かく 会かい,え 極きょく,ごく 境きょう,けい 経けい,きょう 殺さつ,さい,せつ 執しつ,しゅう 納のう,とう 悪あく,お 遺い,ゆい 精せい,しょう 成せい,じょう 盛せい,じょう 清せい,しょう 静せい,じょう 正せい,しょう 政せい,しょう 然ぜん,ねん 役やく,えき 有ゆう,う 右う,ゆう 封ふう,ほう 模も,ぼ 度ど,たく 供きょう,く 後ご,こう 口こう,く 功こう,く 工こう,く 元げん,がん 切せつ,さい 対たい,つい 通つう,つ 頭とう,ず,と 都と,つ 内ない,だい 馬ば,ま 米べい,まい 反はん,ほん,たん 風ふう,ふ 歩ほ,ぶ,ふ 武ぶ,む 仏ぶつ,ふつ 末まつ,ばつ 万まん,ばん 目もく,ぼく 由ゆう,ゆい,ゆ 立りつ,りゅう 流りゅう,る 留りゅう,る 糧りょう,ろう 霊れい,りょう 和わ,お 宗しゅう,そう 従じゅう,しょう 衆しゅう,しゅ 柔じゅう,にゅう 祝しゅく,しゅう 象しょう,ぞう 情じょう,せい 早そう 相そう,しょう 装そう,しょう 贈ぞう,そう 暴ぼう,ばく 伴はん,ばん 判はん,ばん 凡ぼん,はん 貧ひん,びん 兵へい,ひょう 病びょう,へい 便べん,びん 謀ぼう,む 眉び,み 施し,せ 疫えき,やく 妄もう,ぼう 荘そう,しょう 緒しょ,ちょ 耗もう,こう 竜りゅう,りょう 刹せつ,さつ 沃よく,よう 拭しき,しょく 既き 存そん,ぞん 着ちゃく,じゃく 懸けん,け 礼れい,らい 省せい,しょう 性せい,しょう 率そつ,りつ 雑ざつ,ぞう 競きょう,けい 期き,ご 華か,け 香こう,きょう 御ご,ぎょ 質しつ,しち 主しゅ,す 修しゅう,しゅ 術じゅつ 声せい,しょう 星せい,しょう 赤せき,しゃく 節せつ,せち 台だい,たい 弾だん 登とう,と 読どく,とく,とう 南なん,な 拍はく,ひょう 漂ひょう 品ひん,ほん 報ほう 旅りょ 令れい,りょう 露ろ,ろう 郎ろう 弄ろう 惑わく 嫌けん,げん 勧かん 宮きゅう,ぐう 虚きょ,こ 拠きょ,こ 勤きん,ごん 建けん,こん 献けん,こん 厳げん,ごん 紅こう,く 格かく,こう 示じ,し 自じ,し 事じ,ず 若じゃく,にゃく 寂じゃく,せき 除じょ,じ 数すう,す 素そ,す 体たい,てい 団だん,とん 富ふ,ふう 奉ほう,ぶ 命めい,みょう 門もん 遊ゆう,ゆ 唯ゆい,い 老ろう 貪どん,とん 尚しょう 吉きち,きつ 上じょう,しょう 丈じょう 浄じょう 合ごう,がつ,かつ 滑かつ,こつ 猪ちょ 欠けつ 勃ぼつ 憧しょう,どう 貼ちょう,てん 泌ひつ,ひ 甲こう,かん 患かん 塑そ 納のう,な,なん 菌きん 漏ろう 埋まい 鶏けい 帥すい 磨ま 須す,しゅ 冶や 訃ふ 音おん,いん 拉ら,らつ 頓とん,とつ 達たつ,たち,だ 街がい,かい 金きん,こん 京きょう,けい 久きゅう,く 去きょ,こ 権けん,ごん 五ご 業ぎょう,ごう 郷きょう,ごう 解かい,げ 仮か,け 我が 夏か,げ 外がい,げ 開かい 屋おく 化か,け 家か,け 歌か 客きゃく,かく 逆ぎゃく 弱じゃく 初しょ 縄じょう 壊かい 世せい,せ 説せつ,ぜい 再さい,さ 財ざい,さい 西せい,さい 三さん 四し 十じゅう 昔せき,しゃく 易えき,い 惜せき 絵かい,え 回かい,え 依い,え 遠えん,おん 温おん 怨えん,おん 淫いん 咽いん,えつ 右う 沙さ,しゃ 砂さ,しゃ 茶ちゃ,さ 詐さ 作さ 灯とう 豆とう,ず 道どう,とう 銅どう 特とく 突とつ 脳のう 農のう 博はく,ばく 漠ばく 幕まく,ばく 撲ぼく 法ほう,はつ 望ぼう,もう 亡ぼう,もう 忘ぼう 盲もう 猛もう 網もう 毛もう 予よ 余よ 欲よく 裸ら 臼きゅう 瓦が 畿き"
+  .split(" ").forEach(s => { ALSO[s[0]] = (ALSO[s[0]] || []).concat(s.slice(1).split(",")); });
+// 一覧にない、別の正しい読み（まちがいの選択肢に使わない）
+const ALT = {};
+"甲板:こうはん 既存:きぞん 施行:せこう 荘厳:しょうごん 情緒:じょうしょ 端緒:たんちょ 消耗:しょうこう 損耗:そんこう 貼付:てんぷ 憧憬:どうけい 分泌:ぶんぴ 分泌物:ぶんぴぶつ 泌尿器:ひつにょうき 湿気:しっき 吉報:きちほう 吉祥:きちじょう 紺青:こんせい 雨漏り:あめもり 赤褐色:せきかっしょく 疫病:やくびょう 清浄:しょうじょう 統帥:とうずい 妄動:ぼうどう 軽挙妄動:けいきょぼうどう 妄信:ぼうしん 竜頭蛇尾:りょうとうだび 画竜点睛:がりゅうてんせい 大言壮語:だいげんそうご 大喝一声:たいかついっせい 寛仁大度:かんじんだいど 前栽:ぜんさい 古刹:こせつ 名刹:めいせつ 三昧:ざんまい 頓着:とんじゃく 貪食:とんしょく 貪欲:とんよく 沃土:ようど 沃野:ようや 払拭:ふっしき 訃音:ふおん 眉目:びぼく 拉致:らっち 盲亀浮木:もうきふもく 必須:ひっしゅ 昆布:こぶ 示唆:じさ 洞穴:ほらあな 執行猶予:しゅうこうゆうよ 囲碁:いご 十把一絡げ:じゅっぱひとからげ 競艇:けいてい 灯籠:とうろ 石塀:いしへい 堆積:ついせき 堆肥:ついひ 魂:たま 埋もれる:うずもれる 埋まる:うずまる 免れる:まぬがれる 炎:ほむら 頰:ほほ 泡:あぶく 芳しい:かぐわしい 冠:かむり,かぶり 貌:かお 剝げる:へげる 臭い:におい 呪い:のろい 擦る:かする,なする 慄く:わななく 岳:だけ 双:もろ 緒:いとぐち 滑る:ぬめる 上棟:じょうむね 心酔:しんずい 肝腎:かんしん 肝心:かんしん 後生可畏:こうせいおそるべし 獅子奮迅:ししふんしん 一里塚:いちりつか 掛け算:かけさん 四隅:よつすみ 塩漬け:しおつけ 凸版:とつはん 顎関節:あごかんせつ 肘掛け:ひじがけ 謎掛け:なぞがけ 鍵穴:かぎのあな 舶来品:はくらいしな 白菊:しろぎく 痩せ我慢:やせかまん 干し柿:ほしかき 串焼き:くしあき 大慈大悲:たいじたいひ 誰彼:たれかれ 誰:たれ 誰一人:たれひとり 綱引き:つなびき 衣鉢:えはつ,いはち 懸念:けんねん 風袋:ふうだい"
+  .split(" ").forEach(s => { const [w, r] = s.split(":"); ALT[w] = r.split(","); });
+
+// かな → [行, 清濁, 母音]
+const KANA = {};
+[["a","あいうえお"],["k","かきくけこ","がぎぐげご"],["s","さしすせそ","ざじずぜぞ"],["t","たちつてと","だぢづでど"],["n","なにぬねの"],["h","はひふへほ","ばびぶべぼ","ぱぴぷぺぽ"],["m","まみむめも"],["y","や ゆ よ"],["r","らりるれろ"],["w","わ"]]
+  .forEach(([row, ...sets]) => sets.forEach((s, v) => [...s].forEach((c, i) => { if(c !== " ") KANA[c] = [row, v, i]; })));
+const FROM = {}; Object.keys(KANA).forEach(c => { FROM[KANA[c].join()] = c; });
+const hira = s => s.replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
+function feat(u){ // 音のまとまりを [行, 清濁, 母音, 終わり] に分ける
+  const g = /[ゃゅょ]/.test(u[1] || "") ? u[1] : "", k = KANA[u[0]];
+  return [k[0], k[1], g || k[2], u.slice(1 + g.length)];
+}
+const ONF = [...ON].map(u => ({ u, f:feat(u) }));
+const deP = u => { const k = KANA[u[0]]; return k[1] === 2 ? FROM[[k[0], 0, k[2]].join()] + u.slice(1) : u; };
+const isOn = u => ON.has(u) || (/.っ$/.test(u) && "つちくき".split("").some(t => ON.has(u.slice(0, -1) + t)));
+const KJ = /[㐀-鿿豈-﫿]|[\ud840-\ud87f][\udc00-\udfff]/;
+const isKanji = c => KJ.test(c);
+// 読みを漢字1字ずつに分ける（音読みの語だけ）。分けられないときは null
+function segment(word, r){
+  const cs = [...word], memo = {};
+  if(!cs.every(c => isKanji(c) || c === "々")) return null;
+  const go = (i, p) => {
+    if(i === cs.length) return p === r.length ? [] : null;
+    const key = i + "," + p; if(key in memo) return memo[key];
+    let best = null;
+    for(let n = Math.min(4, r.length - p); n >= 1; n--){
+      const u = r.substr(p, n);
+      if(!KANA[u[0]] || !isOn(deP(u)) || (/っ$/.test(u) && i === cs.length - 1)) continue;
+      const rest = go(i + 1, p + n);
+      if(rest){
+        // その漢字の読みとして知られているものを優先する
+        const sc = (known[cs[i]] && known[cs[i]].has(deP(u)) ? 1 : 0) + (rest.sc || 0);
+        if(!best || sc > best.sc){ best = [u, ...rest]; best.sc = sc; }
+      }
+    }
+    return memo[key] = best;
+  };
+  return go(0, 0);
+}
+const known = {}; // 漢字 → 音読みの集まり
+Object.keys(ALSO).forEach(c => { known[c] = new Set(ALSO[c]); });
+const ACCEPT = {}; // 語 → 正しい読みすべて（級をまたいで集める）
+const KUN = [];    // 訓読みの語 { w, r, stem, tail, kj }
+const tailOf = w => (w.match(/[ぁ-ん]*$/) || [""])[0];
+const kunOf = {};  // 漢字 → 訓の語幹
+const buildInfo = () => {
+  ORDER.forEach(lv => WORDS[lv].forEach(w => {
+    const s = ACCEPT[w.w] = ACCEPT[w.w] || new Set(ALT[w.w] || []);
+    w.r.forEach(r => s.add(r));
+  }));
+  [0,1].forEach(() => ORDER.forEach(lv => WORDS[lv].forEach(w => {
+    if(w.k === 2) return;
+    const seg = segment(w.w, w.r[0]);
+    if(seg) [...w.w].forEach((c, i) => { if(c !== "々") (known[c] = known[c] || new Set()).add(deP(seg[i])); });
+  })));
+  ORDER.forEach(lv => WORDS[lv].forEach(w => {
+    if(w.k !== 2 || !/^.[ぁ-ん]*$/u.test(w.w)) return;
+    const tail = tailOf(w.w), kj = [...w.w][0];
+    w.r.concat(ALT[w.w] || []).forEach(r => {
+      if(!r.endsWith(tail) || r === tail) return;
+      const o = { w:w.w, r, stem:r.slice(0, r.length - tail.length), tail, kj };
+      (kunOf[kj] = kunOf[kj] || new Set()).add(o.stem);
+      if(w.r.includes(r)) KUN.push(o);
+    });
+  }));
+};
+buildInfo();
+// 読みのまとまりを、よく似た別のまとまりに変える候補
+function neighbors(u, kj, prev, next){
+  const p = KANA[u[0]][1] === 2, sok = /っ$/.test(u), f = feat(p ? deP(u) : u), out = [];
+  const pNext = next && KANA[next[0]][1] === 2, kn = known[kj] || new Set();
+  if(sok) f[3] = "っ";
+  ONF.forEach(o => {
+    const g = o.f;
+    if(g[0] !== f[0]) return;
+    let v = o.u;
+    if(sok){ if(v.length < 2 || !/[つちくき]$/.test(v)) return; v = v.slice(0, -1) + "っ"; }
+    const t = sok ? "っ" : g[3];
+    const d = (g[1] !== f[1]) + (g[2] !== f[2]) + (t !== f[3]);
+    if(d !== 1 || kn.has(o.u) || kn.has(v)) return;
+    if(t !== f[3] && (!t || !f[3]) && (t || f[3]) !== "う") return; // 長さが変わるのは、のばす音の有無だけ
+    if(g[1] !== f[1] && (p || (prev && /っ$/.test(prev)))) return;
+    if(t !== f[3] && (pNext || (next && KANA[next[0]][0] === "h" && /[つちくき]/.test(t)))) return;
+    if(p){ const k = KANA[v[0]]; v = FROM[[k[0], 2, k[2]].join()] + v.slice(1); }
+    if(!out.includes(v)) out.push(v);
+  });
+  return out;
+}
+const joinUnits = us => us.map((u, i) => {
+  const n = us[i + 1]; if(!n) return u;
+  const k = KANA[n[0]], quiet = k[1] === 0;
+  if(u.length > 1 && /[つち]$/.test(u) && quiet && "kst".includes(k[0])) return u.slice(0, -1) + "っ";
+  if(u.length > 1 && /[くき]$/.test(u) && quiet && k[0] === "k") return u.slice(0, -1) + "っ";
+  return u;
+}).join("");
+// 2か所を変えて「正解・A・B・AとB」の4つを作る（正解だけが目立たないようにするため）
+function square(groups, build, right, bad){
+  const gs = groups.filter(g => g.alts.length);
+  for(let t = 0; t < 60 && gs.length > 1; t++){
+    const [a, b] = shuffle(gs), x = pick(a.alts), y = pick(b.alts);
+    const out = [build([[a, x]]), build([[b, y]]), build([[a, x], [b, y]])];
+    if(new Set(out.concat(right)).size === 4 && !out.some(bad)) return out;
+  }
+  const one = [...new Set([].concat(...gs.map(g => g.alts.map(x => build([[g, x]])))))].filter(s => s !== right && !bad(s));
+  return one.length >= 3 ? shuffle(one).slice(0, 3) : null;
+}
+function onWrongs(w, right, bad){
+  const seg = segment(w.w, right); if(!seg) return null;
+  const cs = [...w.w], groups = [];
+  seg.forEach((u, i) => {
+    if(cs[i] === "々" && u === seg[i - 1]){ groups[groups.length - 1].at.push(i); return; }
+    groups.push({ at:[i], alts:neighbors(u, cs[i] === "々" ? cs[i - 1] : cs[i], seg[i - 1], seg[i + 1]) });
+  });
+  return square(groups, ch => { const us = seg.slice(); ch.forEach(([g, x]) => g.at.forEach(i => { us[i] = x; })); return joinUnits(us); }, right, bad);
+}
+// 訓読みをふくむ熟語：漢字の部分の音を2か所変える（ひらがなの部分は変えない）
+const NEAR = [[4,2],[3,2],[4,1],[1,0],[0,2]]; // 母音の近いもの
+function mixWrongs(w, right, bad){
+  const src = hira(w.w).replace(/([㐀-鿿豈-﫿々]|[\ud840-\ud87f][\udc00-\udfff])+/g, "\u0000");
+  const parts = src.split("\u0000"), m = right.match(new RegExp("^" + parts.join("(.+?)") + "$"));
+  const free = []; // 変えてよい位置
+  if(m){ let p = 0; parts.forEach((t, k) => { p += t.length; for(let e = p + (m[k + 1] || "").length; p < e; p++) free.push(p); }); }
+  else for(let i = 0; i < right.length - (tailOf(w.w).length); i++) free.push(i);
+  let groups = free.filter(i => (KANA[right[i]] || "ゃゅょ".includes(right[i])) && !(i > 0 && "いう".includes(right[i]))).map(i => {
+    const c0 = right[i], small = "ゃゅょ".includes(c0), glide = "ゃゅょ".includes(right[i + 1] || "-"), alts = [];
+    if(small) return { i, alts:[..."ゃゅょ"].filter(c => c !== c0) };
+    const [row, v, vo] = KANA[c0];
+    if(v < 2 && !glide) NEAR[vo].forEach(n => { const c = FROM[[row, v, n].join()]; if(c && !"ぢづ".includes(c)) alts.push(c); });
+    if(i > 0 && right[i - 1] !== "っ" && v < 2 && "ksth".includes(row) && !"ちつぢづ".includes(c0)) alts.push(FROM[[row, 1 - v, vo].join()]);
+    if(free.length < 2) [0,1,2,3,4].forEach(n => { const c = FROM[[row, v, n].join()]; if(c && c !== c0 && !alts.includes(c)) alts.push(c); });
+    return { i, alts };
+  }).filter(g => g.alts.length);
+  if(groups.length > 2) groups = groups.filter((g, n) => n < groups.length - 1); // 語の終わりの音は、なるべく変えない
+  return square(groups, ch => { const s = right.split(""); ch.forEach(([g, x]) => { s[g.i] = x; }); return s.join(""); }, right, bad);
+}
+// 訓読み：同じ送りがなの、ほかの漢字の読みから。足りなければ語幹に送りがなを付ける
+function kunWrongs(w, right, bad){
+  const tail = tailOf(w.w), kj = [...w.w][0];
+  if(!/^.[ぁ-ん]*$/u.test(w.w) || !right.endsWith(tail)) return null;
+  const mine = kunOf[kj] || new Set(), out = [];
+  const near = r => (r[0] === right[0] ? 2 : 0) + (r.length === right.length ? 2 : Math.abs(r.length - right.length) > 1 ? -3 : 0) + (tail.length < r.length && r[r.length - tail.length - 1] === right[right.length - tail.length - 1] ? 1.5 : 0) + Math.random() * 1.5;
+  const add = list => { list.map(r => [r, near(r)]).sort((a, b) => b[1] - a[1]).forEach(([r]) => { if(out.length < 3 && r !== right && !out.includes(r) && !bad(r)) out.push(r); }); };
+  add(KUN.filter(o => o.tail === tail && !mine.has(o.stem)).map(o => o.r));
+  if(out.length < 3) add(KUN.filter(o => o.tail && !mine.has(o.stem)).map(o => o.stem + tail).filter(r => Math.abs(r.length - right.length) < 2));
+  return out.length === 3 ? out : null;
+}
+function makeChoices(lv, w){
+  const right = pick(w.r), bad = s => ACCEPT[w.w].has(s);
+  let wrong = w.k === 2 ? kunWrongs(w, right, bad) : onWrongs(w, right, bad);
+  wrong = wrong || mixWrongs(w, right, bad);
+  if(!wrong){
+    const near = s => Math.abs(s.length - right.length) + Math.random();
+    wrong = [...new Set([].concat(...WORDS[lv].filter(o => o.k === w.k && o !== w).map(o => o.r)))].filter(r => !bad(r)).map(r => [r, near(r)]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]);
+  }
+  const list = shuffle([right].concat(wrong));
+  return { list, ok:list.indexOf(right) };
+}
+
+/* ---------- 読みの音声 ---------- */
+const canSpeak = "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
+let utter = null, voiceBad = !canSpeak;
+function showVoiceNote(){ all(".js-voice-note").forEach(e => { e.hidden = !(voiceBad && set.voice === "on"); }); }
+function setVoiceBad(b){ if(voiceBad !== b){ voiceBad = b; showVoiceNote(); } }
+function jaVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^ja([-_]|$)/i.test(v.lang));
+  return vs.find(v => v.default) || vs.find(v => v.localService) || vs[0] || null;
+}
+function checkVoices(){ if(canSpeak && speechSynthesis.getVoices().length) setVoiceBad(!jaVoice()); }
+function stopSpeech(){ utter = null; if(canSpeak && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); }
+function speak(w){
+  if(!canSpeak || set.voice !== "on") return;
+  stopSpeech();
+  const v = jaVoice();
+  if(!v && speechSynthesis.getVoices().length){ setVoiceBad(true); return; }
+  const u = utter = new SpeechSynthesisUtterance(w.r.join("、"));
+  u.lang = v ? v.lang.replace("_", "-") : "ja-JP"; if(v) u.voice = v; u.rate = 1;
+  let started = false;
+  u.onstart = () => { started = true; setVoiceBad(false); };
+  u.onerror = e => { if(utter === u && !/interrupted|canceled|not-allowed/.test(e.error)) setVoiceBad(true); };
+  // 声の一覧が空のまま、少し待っても読み始めないときは「使えない」とみなす
+  setTimeout(() => { if(!started && utter === u && !speechSynthesis.getVoices().length) setVoiceBad(true); }, 900);
+  speechSynthesis.speak(u);
+}
+if(canSpeak){ checkVoices(); if(speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", checkVoices); }
+
+/* ---------- 効果音（琴と鼓の音をその場で作る） ---------- */
+let ac = null;
+const strings = {};
+function initAudio(){
+  try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if(ac.state === "suspended") ac.resume(); }catch(e){ ac = null; }
+}
+document.addEventListener("pointerdown", initAudio, true);
+document.addEventListener("keydown", initAudio, true);
+function stringBuf(f){
+  if(strings[f]) return strings[f];
+  const sr = ac.sampleRate, n = Math.floor(sr * 1.5), b = ac.createBuffer(1, n, sr), d = b.getChannelData(0), p = Math.round(sr / f);
+  let last = 0;
+  for(let i = 0; i < p; i++){ last = last * .25 + (Math.random() * 2 - 1) * .75; d[i] = last; }
+  for(let i = p; i < n; i++) d[i] = (d[i - p] + d[Math.max(0, i - p - 1)]) * .5 * .997;
+  for(let i = 0; i < n; i++) d[i] *= Math.min(1, (n - i) / (sr * .3));
+  return strings[f] = b;
+}
+function koto(notes, vol){
+  if(!ac || set.sound !== "on") return;
+  notes.forEach(([f, t]) => { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = stringBuf(f); g.gain.value = vol; s.connect(g).connect(ac.destination); s.start(ac.currentTime + t); });
+}
+function tsuzumi(times, f, vol){
+  if(!ac || set.sound !== "on") return;
+  times.forEach(t => {
+    const o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime + t;
+    o.frequency.setValueAtTime(f * .8, at); o.frequency.exponentialRampToValueAtTime(f * 1.25, at + .05); o.frequency.exponentialRampToValueAtTime(f * .9, at + .3);
+    g.gain.setValueAtTime(.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + .008); g.gain.exponentialRampToValueAtTime(.0001, at + .35);
+    o.connect(g).connect(ac.destination); o.start(at); o.stop(at + .4);
+  });
+}
+// 琴の音階（レ・ミ♭・ソ・ラ・シ♭）
+const SND = {
+  ok:() => koto([[440,0],[587.33,.08],[880,.16]], .3),
+  ng:() => tsuzumi([0,.2], 130, .5),
+  start:() => { tsuzumi([0], 230, .45); koto([[293.66,.18],[440,.26]], .22); },
+  gift:() => koto([[293.66,0],[311.13,.09],[392,.18],[440,.27],[466.16,.36],[587.33,.45],[622.25,.54],[783.99,.63],[880,.72],[1174.66,.9]], .28)
+};
+
+/* ---------- 時計（一時停止できる） ---------- */
+let timer = null;
+function startTimer(ms, fn){ stopTimer(); timer = { left:ms, fn, id:0, at:0 }; resumeTimer(); }
+function resumeTimer(){ if(timer && !timer.id){ timer.at = performance.now(); const t = timer; t.id = setTimeout(() => { if(timer === t){ timer = null; t.fn(); } }, t.left); } }
+function pauseTimer(){ if(timer && timer.id){ clearTimeout(timer.id); timer.id = 0; timer.left = Math.max(0, timer.left - (performance.now() - timer.at)); } }
+function stopTimer(){ if(timer) clearTimeout(timer.id); timer = null; }
+
+/* ---------- 画面 ---------- */
+let level = "3", game = null;
+function show(name){
+  all(".screen").forEach(e => e.classList.toggle("active", e.id === "scr-" + name));
+  window.scrollTo(0, 0);
+}
+const roomName = lv => LEVELS[lv] + "・" + ROOMS[lv];
+function drawHome(){
+  $("rooms").innerHTML = ORDER.map(lv => {
+    const n = learned(lv);
+    return `<button class="room" type="button" data-lv="${lv}"><div class="pic">${roomSVG(lv, stageOf(lv, n))}</div><div><div class="room-name">${roomName(lv)}</div><div class="room-num">覚えた ${n}語</div><div class="room-next">${nextText(lv, n)}</div></div></button>`;
+  }).join("");
+}
+function goHome(){ drawHome(); show("home"); }
+function nigButton(b){ const n = nigateList(level).length; b.hidden = !n; b.textContent = "にがてだけ練習 " + n + "語"; }
+function drawSetup(){
+  $("setup-name").textContent = roomName(level);
+  const total = ofKind(level, set.kind).length, max = Math.ceil(total / CHUNK), sel = $("sel-chunk");
+  if(set.chunk >= max) set.chunk = max - 1;
+  sel.hidden = set.kind === "all" || max < 2;
+  if(max < 2) set.chunk = -1;
+  sel.innerHTML = `<option value="-1">番号：ぜんぶ（1〜${total}番）</option>` + Array.from({ length:max }, (_, i) => `<option value="${i}">${i * CHUNK + 1}〜${Math.min(total, (i + 1) * CHUNK)}番</option>`).join("");
+  sel.value = String(set.chunk);
+  all("#scr-setup .opts").forEach(o => all("button", o).forEach(b => b.setAttribute("aria-pressed", String(set[o.dataset.key] === b.dataset.val))));
+  all(".js-flash").forEach(e => { e.hidden = set.mode !== "flash"; });
+  all(".js-quiz").forEach(e => { e.hidden = set.mode !== "quiz"; });
+  const n = poolOf(level, set).length;
+  $("btn-list").textContent = "一覧を見る（" + n + "語）";
+  $("range-note").textContent = n < +set.count ? "この範囲は" + n + "語なので、" + n + "問になります" : "";
+  nigButton($("btn-nig"));
+  showVoiceNote();
+}
+function goSetup(){ drawSetup(); show("setup"); }
+
+/* ---------- 一覧 ---------- */
+let masked = false;
+function drawMask(){
+  $("vlist").classList.toggle("mask", masked);
+  $("btn-mask").textContent = masked ? "読みを出す" : "読みをかくす";
+  $("view-note").textContent = masked ? "漢字を押すと、読みが出ます" : poolOf(level, set).length + "語";
+}
+function goView(){
+  const pool = poolOf(level, set);
+  masked = false;
+  $("view-name").textContent = LEVELS[level];
+  $("vlist").innerHTML = KINDS.map((name, k) => {
+    const ws = pool.filter(w => w.k === k); if(!ws.length) return "";
+    return `<h3>${name}　${ws[0].no}〜${ws[ws.length - 1].no}番</h3><div class="vgrid">` + ws.map(w => `<button type="button" class="vitem"><i>${w.no}</i><b>${esc(w.w)}</b><span>${yomiHTML(w)}</span>${w.m ? `<em>${esc(w.m)}</em>` : ""}</button>`).join("") + "</div>";
+  }).join("");
+  drawMask(); show("view");
+}
+
+// 文字がはみ出さない大きさにする
+function fit(el, max, min, boxH){
+  let s = max; el.style.fontSize = s + "px";
+  while(s > min && (el.scrollWidth > el.clientWidth + 1 || el.offsetHeight > boxH)){ s -= 2; el.style.fontSize = s + "px"; }
+}
+function fitCard(){
+  const c = $("card"), cs = getComputedStyle(c), H = c.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), W = c.clientWidth, low = getComputedStyle($("pos")).position === "absolute";
+  const rest = low ? $("mean").offsetHeight + 6 : $("pos").offsetHeight + $("btn-hear").offsetHeight + $("mean").offsetHeight + 24, room = Math.max(50, H - rest);
+  const w = $("word"), a = $("answer"), n = [...w.textContent].length;
+  w.style.whiteSpace = n <= 8 ? "nowrap" : "";
+  fit(w, Math.min(200, (W - (low && W > 560 ? 230 : W * .08)) / Math.max(2, n)), 20, room * .64);
+  fit(a, Math.min(90, W * .11), 16, room * .36);
+}
+
+/* ---------- 出題 ---------- */
+function startGame(nigOnly){
+  const count = +set.count, pool = nigOnly ? nigateList(level) : poolOf(level, set);
+  if(!pool.length){ goSetup(); return; }
+  game = { mode:set.mode, list:set.mode === "quiz" && !nigOnly ? pickQuiz(level, pool, count) : shuffle(pool).slice(0, count),
+    i:0, result:[], before:stageOf(level, learned(level)), paused:false, state:"" };
+  const quiz = game.mode === "quiz";
+  $("choices").hidden = $("judge").hidden = !quiz;
+  $("flash-ctrl").hidden = quiz;
+  $("timebar").hidden = !(quiz && set.limit !== "0");
+  show("play"); showVoiceNote(); SND.start();
+  ask();
+}
+function ask(){
+  const g = game, w = g.w = g.list[g.i];
+  g.state = "ask"; stopSpeech();
+  $("progress").textContent = (g.i + 1) + " / " + g.list.length;
+  $("pos").textContent = KINDS[w.k] + "　" + w.no + "番";
+  $("card").classList.remove("on");
+  $("word").textContent = w.w; $("answer").innerHTML = yomiHTML(w); $("answer").setAttribute("aria-hidden", "true");
+  $("mean").textContent = w.m; $("mean").hidden = !w.m; $("mean").setAttribute("aria-hidden", "true");
+  $("btn-hear").classList.toggle("off", set.voice !== "on");
+  $("judge").textContent = ""; $("judge").className = "judge";
+  if(g.mode === "quiz"){
+    g.opts = makeChoices(level, w);
+    $("choices").innerHTML = g.opts.list.map((o, i) => `<button class="choice" type="button" data-i="${i}"><b>${i + 1}</b><span>${o}</span></button>`).join("");
+  }
+  fitCard();
+  if(g.mode === "flash") startTimer(+set.ansSec * 1000, reveal);
+  else if(set.limit !== "0"){ startTimer(+set.limit * 1000, () => answer(-1)); drawBar(); }
+}
+function drawBar(){
+  if(!game || game.mode !== "quiz" || game.state !== "ask" || !timer) return;
+  const left = timer.id ? timer.left - (performance.now() - timer.at) : timer.left;
+  $("timebar").firstElementChild.style.transform = "scaleX(" + Math.max(0, left / (+set.limit * 1000)) + ")";
+  requestAnimationFrame(drawBar);
+}
+function openAnswer(){
+  $("card").classList.add("on");
+  $("answer").removeAttribute("aria-hidden"); $("mean").removeAttribute("aria-hidden");
+  speak(game.w);
+}
+function reveal(){
+  game.state = "shown"; openAnswer();
+  // 四字熟語は意味を読む時間を足す
+  startTimer(+set.nextSec * 1000 + (game.w.m ? 2000 : 0), next);
+}
+function answer(i){
+  const g = game;
+  if(!g || g.mode !== "quiz" || g.state !== "ask") return;
+  stopTimer();
+  const w = g.w, ok = i === g.opts.ok;
+  recordAnswer(level, w, ok); g.result.push({ w, ok });
+  all(".choice").forEach((b, k) => { b.classList.add(g.opts.ok === k ? "right" : k === i ? "miss" : "dim"); });
+  (ok ? SND.ok : SND.ng)(); openAnswer();
+  g.waitFrom = performance.now();
+  if(ok){
+    g.state = "right"; $("judge").textContent = "正解！"; $("judge").classList.add("ok");
+    startTimer(w.m ? 4000 : 1800, next);
+  }else{
+    g.state = "wait";
+    $("judge").textContent = (i < 0 ? "時間切れ" : "ざんねん") + "。画面を押すと次へ"; $("judge").classList.add("ng");
+  }
+}
+function next(){
+  const g = game; stopTimer(); g.i++;
+  if(g.i < g.list.length){ ask(); return; }
+  finish();
+}
+function togglePause(){
+  const g = game; if(!g || g.mode !== "flash") return;
+  g.paused = !g.paused;
+  if(g.paused) pauseTimer(); else resumeTimer();
+  $("btn-pause").textContent = g.paused ? "再開" : "一時停止";
+}
+function leaveGame(){ stopTimer(); game = null; $("btn-pause").textContent = "一時停止"; }
+let endWords = [], undo = {};
+function finish(){
+  const g = game, n = learned(level), stage = stageOf(level, n), quiz = g.mode === "quiz";
+  leaveGame();
+  $("end-title").textContent = quiz ? g.result.length + "問中 " + g.result.filter(r => r.ok).length + "問 正解！" : "おつかれさま！";
+  $("end-room").innerHTML = roomSVG(level, stage, g.before);
+  $("end-gain").textContent = stage > g.before ? GIFTS[level].slice(g.before, stage).join("と") + "が部屋に増えた！" : "";
+  $("end-num").textContent = "覚えた " + n + "語　" + nextText(level, n);
+  if(stage > g.before) setTimeout(SND.gift, 250);
+  const rows = quiz ? g.result : g.list.map(w => ({ w }));
+  $("list").innerHTML = "<h3>今回の漢字</h3>" + rows.map((r, i) =>
+    `<div class="item">${quiz ? `<div class="mk" style="color:${r.ok ? "var(--leaf)" : "var(--shu)"}">${r.ok ? "○" : "×"}</div>` : ""}<div class="tx"><span class="kj">${esc(r.w.w)}</span><span class="ym">${yomiHTML(r.w)}</span>${r.w.m ? `<div class="mn">${esc(r.w.m)}</div>` : ""}</div>${quiz ? "" : `<button type="button" data-i="${i}"></button>`}</div>`).join("");
+  endWords = rows.map(r => r.w); undo = {};
+  drawNigMarks(); nigButton($("btn-nig2"));
+  show("end");
+}
+function drawNigMarks(){
+  all("#list .item button").forEach(b => { const on = !!getRec(level, endWords[+b.dataset.i])[1]; b.setAttribute("aria-pressed", String(on)); b.textContent = on ? "✓ にがて" : "にがてに入れる"; });
+}
+
+/* ---------- 操作 ---------- */
+all('[data-key="ansSec"],[data-key="nextSec"]').forEach(o => { o.innerHTML = SEC.map(s => `<button type="button" data-val="${s}">${s}秒</button>`).join(""); });
+$("rooms").addEventListener("click", e => { const b = e.target.closest(".room"); if(b){ level = b.dataset.lv; goSetup(); } });
+$("scr-setup").addEventListener("click", e => {
+  const b = e.target.closest(".opts button"); if(!b) return;
+  const key = b.parentNode.dataset.key;
+  if(key === "kind" && set.kind !== b.dataset.val) set.chunk = -1;
+  set[key] = b.dataset.val; drawSetup(); save(SET_KEY, set);
+});
+$("sel-chunk").addEventListener("change", e => { set.chunk = +e.target.value; save(SET_KEY, set); drawSetup(); });
+$("btn-back").addEventListener("click", goHome);
+$("btn-list").addEventListener("click", goView);
+$("btn-view-back").addEventListener("click", goSetup);
+$("btn-mask").addEventListener("click", () => { masked = !masked; all(".vitem.open").forEach(b => b.classList.remove("open")); drawMask(); });
+$("vlist").addEventListener("click", e => { const b = e.target.closest(".vitem"); if(b && masked) b.classList.toggle("open"); });
+$("btn-start").addEventListener("click", () => startGame(false));
+$("btn-nig").addEventListener("click", () => startGame(true));
+$("btn-nig2").addEventListener("click", () => startGame(true));
+$("btn-again").addEventListener("click", () => startGame(false));
+$("btn-home").addEventListener("click", goHome);
+$("btn-quit").addEventListener("click", e => { e.stopPropagation(); leaveGame(); stopSpeech(); goSetup(); });
+$("btn-pause").addEventListener("click", e => { togglePause(); e.currentTarget.blur(); });
+$("btn-hear").addEventListener("click", e => { e.stopPropagation(); if(game) speak(game.w); e.currentTarget.blur(); });
+$("scr-play").addEventListener("click", e => {
+  if(!game || game.mode !== "quiz") return;
+  if(e.target.closest(".js-sound,.js-fs")) return;
+  if(game.state === "wait"){ if(performance.now() - game.waitFrom > 350) next(); return; }
+  const b = e.target.closest(".choice"); if(b) answer(+b.dataset.i);
+});
+document.addEventListener("keydown", e => {
+  if(!game || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(game.mode === "flash"){ if(e.code === "Space"){ e.preventDefault(); togglePause(); } return; }
+  if(game.state === "wait"){ if((e.code === "Space" || e.key === "Enter") && performance.now() - game.waitFrom > 350){ e.preventDefault(); next(); } return; }
+  const n = "1234１２３４".indexOf(e.key);
+  if(e.key.length === 1 && n >= 0){ e.preventDefault(); answer(n % 4); }
+});
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const w = endWords[+b.dataset.i], r = getRec(level, w);
+  if(r[1]) putRec(level, w, undo[w.id] || [0, 0, r[2]]);
+  else { undo[w.id] = r.slice(); putRec(level, w, [0, 1, r[2]]); }
+  drawNigMarks(); nigButton($("btn-nig2"));
+});
+$("btn-reset").addEventListener("click", () => { $("modal").hidden = false; $("reset-no").focus(); });
+$("reset-no").addEventListener("click", () => { $("modal").hidden = true; });
+$("reset-yes").addEventListener("click", () => { try{ localStorage.removeItem(REC_KEY); }catch(e){} ORDER.forEach(lv => { rec[lv] = {}; }); $("modal").hidden = true; drawHome(); });
+function drawSound(){ all(".js-sound").forEach(b => { const on = set.sound === "on"; b.textContent = b.classList.contains("js-short") ? (on ? "♪" : "♪ ×") : "効果音 " + (on ? "オン" : "オフ"); b.setAttribute("aria-label", "効果音 " + (on ? "オン" : "オフ")); }); }
+all(".js-sound").forEach(b => b.addEventListener("click", () => { set.sound = set.sound === "on" ? "off" : "on"; save(SET_KEY, set); drawSound(); if(set.sound === "on") SND.start(); b.blur(); }));
+const root = document.documentElement, fsOK = !!(root.requestFullscreen || root.webkitRequestFullscreen);
+all(".js-fs").forEach(b => { b.hidden = !fsOK; b.addEventListener("click", () => {
+  b.blur();
+  try{
+    const p = document.fullscreenElement || document.webkitFullscreenElement ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    if(p && p.catch) p.catch(() => {});
+  }catch(e){}
+}); });
+document.addEventListener("visibilitychange", () => {
+  if(!game) return;
+  if(game.mode === "flash"){ if(document.hidden && !game.paused) togglePause(); }
+  else if(document.hidden) pauseTimer(); else resumeTimer();
+});
+window.addEventListener("resize", () => { if(game) fitCard(); });
+window.addEventListener("pageshow", e => { if(e.persisted && !game){ loadRec(); drawHome(); } });
+drawSound(); drawHome();
+</script>
+</body>
+</html>
